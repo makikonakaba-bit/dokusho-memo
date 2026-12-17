@@ -21,7 +21,9 @@ body {
 	margin: 0;
 	background: var(--ground);
 	color: var(--ink);
-	font-family: "BIZ UDPGothic", "Hiragino Sans", "Meiryo", sans-serif;   /* 本文は、読みやすい UD フォント */
+	font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Meiryo", sans-serif;   /* 本文：すっきりして読みやすいゴシック */
+	font-weight: 500;              /* 細すぎないように、少し太め */
+	font-feature-settings: "palt"; /* かなの字間を、本のように詰めて組む */
 	line-height: 1.9;
 }
 
@@ -732,12 +734,13 @@ h1 { font-size: 34px; letter-spacing: .1em; }
 
 /* =====================================================
    読みやすさ（50代〜の方にも）
-   ・本文は、読みやすさのために作られた UD フォント（BIZ UDPゴシック）
-   ・手書き風の字（Klee One）は、大見出しと段の見出しだけ
+   ・本文は、すっきりしたゴシック（Zen Kaku Gothic New）を少し太めに
+   ・見出し・ことば・本のタイトルは、本らしい明朝（Zen Old Mincho）
    ・小さい字を大きく、うすい字を濃く、字と字のすき間を少しつめる
    ===================================================== */
 body { font-size: 17px; }
-h1, .step { font-family: "Klee One", "BIZ UDPGothic", sans-serif; font-weight: 600; }
+h1, .step, .today, .cover-title, .sheet .book { font-family: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif; font-weight: 700; }
+h1 { letter-spacing: .12em; }
 .today { font-size: 17px; }
 .today #today-who { font-size: 15px; letter-spacing: .05em; }
 
@@ -749,7 +752,7 @@ h1, .step { font-family: "Klee One", "BIZ UDPGothic", sans-serif; font-weight: 6
 .label-row label { font-size: 17px; font-weight: 700; }
 .ask { font-size: 16px; color: var(--soft); }
 .step { font-size: 21px; letter-spacing: .08em; }
-.step small { font-family: "BIZ UDPGothic", sans-serif; font-size: 15px; font-weight: 400; letter-spacing: 0; }
+.step small { font-family: "Zen Kaku Gothic New", sans-serif; font-size: 15px; font-weight: 400; letter-spacing: 0; }
 .source { font-size: 14px; }
 .form input { font-size: 19px; }
 .form textarea { font-size: 18px; }
