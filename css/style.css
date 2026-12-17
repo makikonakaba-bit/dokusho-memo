@@ -1099,3 +1099,112 @@ h1 { letter-spacing: .12em; }
 	.koto-open { width: 100%; justify-content: center; font-size: 21px; padding: 10px 24px 10px 10px; }
 	.koto-open img { width: 46px; height: 46px; }
 }
+
+/* ===== 余韻：書きとめたハイライトが、画面のまん中に浮かぶ ===== */
+.yoin {
+	position: fixed;
+	inset: 0;
+	z-index: 30;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	background: rgba(255, 254, 250, .82);
+	pointer-events: none;          /* 下の画面の操作は、じゃましない */
+	opacity: 0;
+	visibility: hidden;
+}
+.yoin.show { visibility: visible; animation: yoin-in 1.6s ease-out forwards; }
+.yoin.show.leave { animation: yoin-out 2.4s ease-in-out forwards; }
+@keyframes yoin-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes yoin-out { from { opacity: 1; } to { opacity: 0; } }
+.yoin-text {
+	max-width: 640px;
+	margin: 0;
+	font-family: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+	font-size: 26px;
+	font-weight: 700;
+	line-height: 1.9;
+	letter-spacing: .06em;
+	color: var(--ink);
+	text-align: center;
+	background: linear-gradient(transparent 62%, var(--marker) 62%);   /* 蛍光ペンを引いたように */
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+	display: inline;
+}
+.yoin-book { margin: 22px 0 0; font-size: 15px; letter-spacing: .1em; color: var(--soft); }
+.yoin.show .yoin-text { animation: yoin-rise 2.2s ease-out both; }
+@keyframes yoin-rise { from { filter: blur(3px); } to { filter: none; } }
+@media (max-width: 700px) { .yoin-text { font-size: 21px; } }
+
+/* ===== 前に読んだ一冊を、思い出す ===== */
+.remember {
+	margin: 0 0 28px;
+	padding: 16px 20px 18px;
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-left: 5px solid var(--marker);
+	border-radius: 4px;
+	box-shadow: var(--shadow);
+}
+.remember[hidden] { display: none; }
+.remember-head { margin: 0 0 12px; font-size: 15px; font-weight: 700; letter-spacing: .1em; color: var(--accent); }
+.remember-body { display: flex; gap: 18px; align-items: flex-start; }
+.remember-cover {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 72px;
+	height: 108px;
+	padding: 6px;
+	box-sizing: border-box;
+	overflow: hidden;
+	border-radius: 2px 4px 4px 2px;
+	color: #FBF7EE;
+	font-family: "Zen Old Mincho", serif;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.4;
+	text-align: center;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, .15), 3px 4px 8px -3px rgba(0, 0, 0, .3);
+}
+.remember-cover.has-img { padding: 0; background: #2B2F38; }
+.remember-cover img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.remember-cover span { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.remember-text { flex: 1; min-width: 0; }
+.remember-book { margin: 0; font-family: "Zen Old Mincho", serif; font-size: 19px; font-weight: 700; }
+.remember-author { margin-left: 10px; font-family: "Zen Kaku Gothic New", sans-serif; font-size: 14px; font-weight: 500; color: var(--soft); }
+.remember-ask { margin: 8px 0 0; font-size: 16px; line-height: 1.8; }
+.remember-hint {
+	margin: 10px 0 0;
+	padding: 6px 12px;
+	display: inline-block;
+	font-size: 15px;
+	background: #FFF6C9;
+	border-top: 3px solid var(--marker);
+	animation: koto-rise 1.4s ease-out both;
+}
+.remember-hint[hidden] { display: none; }
+.remember-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.remember-btn {
+	padding: 5px 16px;
+	font: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--accent);
+	background: #FFFFFF;
+	border: 1px solid var(--accent);
+	border-radius: 999px;
+	cursor: pointer;
+}
+.remember-btn:hover { background: #EEF2F8; }
+.remember-btn[hidden] { display: none; }
+.remember-next { color: var(--soft); border-color: var(--line); }
+@media (prefers-reduced-motion: reduce) {
+	.yoin.show, .yoin.show.leave, .yoin.show .yoin-text, .remember-hint { animation: none; }
+	.yoin.show { opacity: 1; }
+	.yoin.show.leave { opacity: 0; }
+}

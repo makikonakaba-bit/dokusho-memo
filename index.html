@@ -167,6 +167,24 @@
     <!-- チャレンジ2：言葉でさがす -->
     <input type="search" id="search" placeholder="言葉でさがす（例：言語化）">
 
+    <!-- 前に読んだ一冊を、思い出す：ひらく前に、どんな本だったかを思い出してみる -->
+    <div class="remember" id="remember" hidden>
+      <p class="remember-head">前に読んだ一冊を、思い出す</p>
+      <div class="remember-body">
+        <div class="remember-cover" aria-hidden="true"></div>
+        <div class="remember-text">
+          <p class="remember-book"></p>
+          <p class="remember-ask"></p>
+          <p class="remember-hint" hidden></p>
+          <div class="remember-buttons">
+            <button class="remember-btn" id="remember-hint" type="button">ヒントを見る</button>
+            <button class="remember-btn" id="remember-open" type="button">メモをひらく</button>
+            <button class="remember-btn remember-next" id="remember-next" type="button">ほかの本</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 積読リスト：手もとにあるけれど、まだ読んでいない本 -->
     <div class="tsundoku">
       <p class="tsundoku-head">積読リスト</p>
@@ -642,6 +660,8 @@ $("#save").on("click", function () {
   }
   coverShowFor(title);   // 同じ本を続けて書くときも、同じ表紙が出るように
 
+  yoinShow(texts.impress, title);   // ハイライトの一文を、しばらく浮かべる（余韻）
+
   // タイトルは残して（同じ本を続けて書くことが多いので）、ほかの欄を空にする
   for (let j = 0; j < FIELDS.length; j++) {
     $("#" + FIELDS[j].key).val("");
@@ -662,6 +682,7 @@ $("#clear").on("click", function () {
   records = [];
   covers = {};
   coverShowFor("");
+  rememberPick();
   editing = null;   // 直している途中でも、からっぽにもどす
   showList();
   $("#reply").html("全部消しました。");
@@ -739,6 +760,92 @@ $("#write").on("input", "input, textarea", function () {
 });
 
 
+// ===== 余韻：書きとめたあと、ハイライトの一文が、画面のまん中にしばらく浮かぶ =====
+// ・ふわっと浮かび（1.6秒）、しばらくそのまま、ゆっくり消える（2.4秒）
+// ・画面の操作はじゃましない（押しても、下のものがそのまま押せる）
+const yoinBox = $('<div class="yoin" role="status" aria-live="polite"><p class="yoin-text"></p><p class="yoin-book"></p></div>').appendTo("body");
+let yoinTimer = null;
+function yoinShow(text, title) {
+  text = (text || "").trim();
+  if (text == "") return;   // ハイライトを書いていないときは、浮かべない
+  yoinBox.find(".yoin-text").text(text);
+  yoinBox.find(".yoin-book").text("『" + title + "』");
+  yoinBox.removeClass("show leave");
+  void yoinBox[0].offsetWidth;   // いったん描きなおして、はじめから浮かび上がるように
+  yoinBox.addClass("show");
+  clearTimeout(yoinTimer);
+  yoinTimer = setTimeout(function () {
+    yoinBox.addClass("leave");
+    yoinTimer = setTimeout(function () { yoinBox.removeClass("show leave"); }, 2400);
+  }, 5200);
+}
+
+// ===== 前に読んだ一冊を、思い出す（「読み返す」のいちばん上）=====
+// ・今日より前に書いたメモから、1冊えらぶ（同じ本は1回だけ）
+// ・すぐにはひらかず、問いを見て、ひと呼吸おいて思い出してから、ヒント → メモをひらく
+let rememberIndex = -1;   // いま出している本の、メモの番号
+function rememberPick(skip) {
+  const today = new Date();
+  const todayStr = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+  const seen = {};
+  const list = [];   // 本ごとに、いちばん新しいメモの番号
+  for (let i = records.length - 1; i >= 0; i--) {
+    const r = records[i];
+    if (r.date >= todayStr || seen[r.title]) continue;
+    seen[r.title] = true;
+    list.push(i);
+  }
+  let choices = list.filter(function (i) { return records[i].title != skip; });
+  if (choices.length == 0) choices = list;
+  if (choices.length == 0) {
+    rememberIndex = -1;
+    $("#remember").prop("hidden", true);
+    return;
+  }
+  rememberIndex = choices[Math.floor(Math.random() * choices.length)];
+  rememberShow();
+}
+function rememberShow() {
+  const r = records[rememberIndex];
+  // 表紙：画像があれば画像、なければ色の表紙
+  const img = coverOf(r.title);
+  if (img) {
+    $(".remember-cover").attr("class", "remember-cover has-img").html('<img src="' + esc(img) + '" alt="">');
+  } else {
+    $(".remember-cover").attr("class", "remember-cover c" + coverColor(r.title)).html('<span>' + esc(r.title) + '</span>');
+  }
+  $(".remember-book").html("『" + esc(r.title) + "』" + (r.author ? '<span class="remember-author">' + esc(r.author) + '</span>' : ""));
+  // 問い：書いてある視点の中から、ひとつ
+  const filled = FIELDS.filter(function (f) { return f.key != "impress" && (r[f.key] || "").trim() != ""; });
+  let ask = "どんな本だったでしょう。";
+  let hintFrom = r.impress || "";
+  if (filled.length > 0) {
+    const f = filled[Math.floor(Math.random() * filled.length)];
+    ask = "この本で、どんな「" + f.name + "」に気づいたでしょう。";
+    if (hintFrom.trim() == "") hintFrom = r[f.key];
+  }
+  $(".remember-ask").text(ask + "ひと呼吸おいて、思い出してみましょう。");
+  hintFrom = hintFrom.trim();
+  $(".remember-hint").prop("hidden", true).text(hintFrom.length > 15 ? hintFrom.slice(0, 15) + "…" : hintFrom);
+  $("#remember-hint").prop("hidden", hintFrom == "");
+  $("#remember").prop("hidden", false);
+}
+$("#remember-hint").on("click", function () {
+  $(".remember-hint").prop("hidden", false);
+  $(this).prop("hidden", true);
+});
+$("#remember-open").on("click", function () {
+  if (rememberIndex >= 0) openDetail(rememberIndex);
+});
+$("#remember-next").on("click", function () {
+  rememberPick(rememberIndex >= 0 ? records[rememberIndex].title : "");
+});
+// 「読み返す」をひらくたびに、1冊えらびなおす
+$('.tab[data-panel="read"]').on("click", function () {
+  rememberPick(rememberIndex >= 0 && records[rememberIndex] ? records[rememberIndex].title : "");
+});
+rememberPick();
+
 // ===== 8. 「直す」を押したとき（中身を「書く」画面にもどす）=====
 $("#detail").on("click", ".edit", function () {
   const i = Number($("#detail").attr("data-index"));        // ひらいているメモの番号
@@ -776,6 +883,7 @@ $("#detail").on("click", ".delete", function () {
   records.splice(i, 1);                                     // 箱の i 番目から、1つだけ取りのぞく
   localStorage.setItem("dokusho", JSON.stringify(records)); // 減った箱を、引き出しにしまいなおす
   coverTidy();                                              // その本のメモがなくなったら、表紙もかたづける
+  rememberPick();                                           // 思い出す本も、選びなおす
   localStorage.setItem("dokusho-covers", JSON.stringify(covers));
   editing = null;                                           // 直している途中でも、からっぽにもどす
   closeDetail();
