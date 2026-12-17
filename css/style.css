@@ -1075,3 +1075,27 @@ h1 { letter-spacing: .12em; }
 	.koto-wait span { opacity: .6; }
 	.koto-sent, .koto-fresh { animation: none; opacity: 1; }
 }
+
+/* 「ことのはと話す」：はじめから黄色（蛍光ペン）で、大きく目立たせる */
+.koto-open {
+	gap: 14px;
+	padding: 12px 36px 12px 12px;
+	font-size: 23px;
+	letter-spacing: .1em;
+	color: var(--ink);
+	background: var(--marker);
+	box-shadow: 0 2px 0 #E2C35A, 0 6px 16px -6px rgba(120, 95, 20, .45);
+	transition: transform .15s, box-shadow .15s, background .15s;
+}
+.koto-open img { width: 54px; height: 54px; padding: 6px; background: #FFFBEA; }
+.koto-open:hover { opacity: 1; background: #FFD96A; transform: translateY(-2px); box-shadow: 0 4px 0 #E2C35A, 0 10px 20px -8px rgba(120, 95, 20, .5); }
+.koto-open:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.koto-open.on {                  /* 話しているあいだ：押しこまれた形に */
+	background: #F6D364;
+	transform: translateY(1px);
+	box-shadow: inset 0 2px 4px rgba(120, 95, 20, .3);
+}
+@media (max-width: 700px) {
+	.koto-open { width: 100%; justify-content: center; font-size: 21px; padding: 10px 24px 10px 10px; }
+	.koto-open img { width: 46px; height: 46px; }
+}
