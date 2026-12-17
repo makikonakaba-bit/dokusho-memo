@@ -12,6 +12,7 @@ let kotoCode = localStorage.getItem("koto-code") || "";   // 招待コード（�
 let kotoTalk = {};      // 欄ごとの対話 { compare: [{ who: "koto", text: "…", time: "10:05" }, …], … }
 let kotoField = null;   // いま対話している欄（していないときは null）
 let kotoBusy = false;   // ことのはが考えているあいだは true
+let kotoBook = [];      // 本のタイトルを聞くあいだのやりとり [{ who: "me"|"koto", text, guess }]（タイトルが決まったら、からっぽ）
 const KOTO_ICON = '<span class="koto-icon" aria-hidden="true"><img src="img/kotonoha.png" alt=""></span>';   // ことのはの顔（葉っぱ）
 
 // 欄の名前（「比較」など）を、FIELDS から取り出す
@@ -74,6 +75,18 @@ function kotoShow() {
   if (kotoPanel.hasClass("needbook")) {   // 本のタイトルがまだのときは、ことのはが吹き出しでたずねる
     log.append('<div class="koto-line koto-left">' + KOTO_ICON +
       '<div><span class="koto-name">ことのは</span><div class="koto-bubbles"><p class="koto-say koto-askbook">ことのはです。どの本について、お話ししましょうか。本のタイトルを、「声で答える」を押して話すか、書いて「送る」を押してください。</p></div></div></div>');
+    for (let i = 0; i < kotoBook.length; i++) {
+      const b = kotoBook[i];
+      if (b.who == "me") {
+        log.append('<div class="koto-line koto-right"><div class="koto-bubbles"><p class="koto-me">' + esc(b.text) + '</p></div></div>');
+      } else {
+        // タイトルのたしかめ：「はい」「ちがう」のボタンをつける（いちばん新しいときだけ）
+        const buttons = b.guess && i == kotoBook.length - 1
+          ? '<div class="koto-row"><button class="koto-goto koto-book-yes" type="button">はい、この本で</button><button class="koto-more koto-book-no" type="button">ちがう</button></div>' : "";
+        log.append('<div class="koto-line koto-left">' + KOTO_ICON +
+          '<div><span class="koto-name">ことのは</span><div class="koto-bubbles"><div class="koto-say koto-confirm"><p>' + esc(b.text) + '</p>' + buttons + '</div></div></div></div>');
+      }
+    }
   }
   for (let i = 0; i < talk.length; i++) {
     const t = talk[i];
@@ -146,7 +159,7 @@ function kotoNeedCode(res) {
   if (res.code == "need_code" || res.code == "bad_code") {
     kotoCode = "";
     localStorage.removeItem("koto-code");
-    kotoPanel.addClass("locked");
+    kotoPanel.removeClass("needbook").addClass("locked");
     kotoPanel.find(".koto-gate .koto-gate-text").text(res.code == "bad_code" ? "招待コードがちがうようです。もう一度入れてください。" : "ことのはと話すには、招待コードを入れてください。");
     return true;
   }
@@ -190,23 +203,26 @@ $("#write").on("click", ".koto-btn", function () {
   kotoBegin();
 });
 
-// 対話をはじめる（本のタイトル → 招待コード → ことのはの最初の問い、の順にたしかめる）
+// 対話をはじめる（招待コード → 本のタイトル → ことのはの最初の問い、の順にたしかめる）
 function kotoBegin() {
-  if ($("#title").val().trim() == "") {
-    kotoPanel.addClass("needbook");   // タイトルがまだなら、ことのはが対話の中で聞く
-    $("#koto-answer").attr("placeholder", "本のタイトル").focus();
-    kotoShow();
-    return;
-  }
-  kotoPanel.removeClass("needbook");
-  kotoShow();                         // 本を聞いた吹き出しを、けす
-  $("#koto-answer").attr("placeholder", "声で答えるか、ここに書く");
   if (!kotoCode) {
-    kotoPanel.addClass("locked");     // コードを入れるまでは、答える欄をかくす
+    kotoPanel.removeClass("needbook").addClass("locked");   // コードを入れるまでは、答える欄をかくす
+    kotoShow();
     $("#koto-code").focus();
     return;
   }
   kotoPanel.removeClass("locked");
+  if ($("#title").val().trim() == "") {
+    kotoPanel.addClass("needbook");   // タイトルがまだなら、ことのはが対話の中で聞く
+    $("#koto-answer").attr("placeholder", "本のタイトル");
+    kotoShow();
+    $("#koto-answer").focus();
+    return;
+  }
+  kotoPanel.removeClass("needbook");
+  kotoBook = [];
+  kotoShow();                         // 本を聞いたやりとりを、けす
+  $("#koto-answer").attr("placeholder", "声で答えるか、ここに書く");
   if (kotoTalk[kotoField].length == 0) {
     kotoTalkNext();                   // はじめての欄なら、ことのはから問いかける
   }
@@ -240,9 +256,8 @@ kotoPanel.on("click", ".koto-send", function () {
   }
   $("#koto-answer").val("");
   kotoGrow();
-  if (kotoPanel.hasClass("needbook")) {   // 本のタイトルの答え：上の「本のタイトル」欄に入れて、対話をはじめる
-    $("#title").val(text.replace(/[。、「」『』]/g, ""));
-    kotoBegin();
+  if (kotoPanel.hasClass("needbook")) {   // 本のタイトルの答え：ことのはが取り出して、たしかめる
+    kotoAskTitle(text);
     return;
   }
   kotoTalk[kotoField].push({ who: "me", text: text, time: kotoTime() });
@@ -294,6 +309,7 @@ kotoPanel.on("click", ".koto-close", kotoClose);
 function kotoReset() {
   kotoClose();
   kotoTalk = {};
+  kotoBook = [];
 }
 
 // ===== 窓を、上の帯をつかんで動かす =====
@@ -387,3 +403,44 @@ function kotoGrow() {
   box.scrollTop = box.scrollHeight;   // いちばん新しい言葉が見えるように
 }
 kotoPanel.on("input", "#koto-answer", kotoGrow);
+
+// ===== 本のタイトル：話した言葉から取り出して、「この本でよいですか？」とたしかめる =====
+async function kotoAskTitle(said) {
+  kotoBook.push({ who: "me", text: said });
+  kotoBusy = true;
+  kotoShow();
+  const res = await kotoFetch({ mode: "title", said: said });
+  kotoBusy = false;
+  if (kotoNeedCode(res)) { kotoShow(); return; }
+  let guess = res.text ? res.text.replace(/[『』「」。]/g, "").trim() : "";
+  if (res.error) guess = said.replace(/[。、「」『』]/g, "").slice(0, 60);   // つながらないときは、話した言葉をそのまま
+  if (guess == "" || guess == "なし") {
+    kotoBook.push({ who: "koto", text: "ごめんなさい、本のタイトルがうまく聞きとれませんでした。タイトルだけを、もう一度話してください。" });
+  } else {
+    kotoBook.push({ who: "koto", text: "『" + guess + "』ですね。この本について、お話ししましょうか。", guess: guess });
+  }
+  kotoShow();
+}
+
+// 「はい、この本で」：上の「本のタイトル」欄に入れて、対話をはじめる
+kotoPanel.on("click", ".koto-book-yes", function () {
+  const last = kotoBook[kotoBook.length - 1];
+  if (!last || !last.guess) return;
+  $("#title").val(last.guess);
+  kotoBegin();
+});
+
+// 「ちがう」：もう一度聞く
+kotoPanel.on("click", ".koto-book-no", function () {
+  kotoBook.push({ who: "koto", text: "わかりました。本のタイトルだけを、もう一度話してください。" });
+  kotoShow();
+  $("#koto-answer").focus();
+});
+
+// ===== 答える欄：Enter で「送る」（Shift+Enter は改行。日本語の変換を決める Enter では送らない）=====
+kotoPanel.on("keydown", "#koto-answer", function (event) {
+  const e = event.originalEvent;
+  if (e.key != "Enter" || e.shiftKey || e.isComposing || e.keyCode == 229) return;
+  event.preventDefault();
+  kotoPanel.find(".koto-send").click();
+});

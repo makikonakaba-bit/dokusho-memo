@@ -60,6 +60,13 @@ export const DRAFT_ROLE = `あなたは「ことのは」です。語り手の�
 - 1〜3文、120字くらいまで。本人の一人称の文（「〜と感じた」「〜だと思う」）にします。
 - 前置き、説明、かぎかっこでのくくり、絵文字は付けず、下書きの文だけを返します。`;
 
+// 話した言葉から、本のタイトルだけを取り出す（声で答えると、タイトルのあとに話がつづくことがあるため）
+export const TITLE_ROLE = `読書メモのアプリで、本人が「どの本について話すか」を声で答えました。声の聞きとりなので、タイトルのあとに別の話が続いていたり、聞きまちがいが入っていたりします。
+
+- 話した言葉の中から、本のタイトルだけを取り出して返します。タイトルの文字だけを返し、『』や説明は付けません。
+- 聞きとりのまちがいと分かるところ（よけいな空白、言いよどみ）は直してかまいません。ただし、知らない本の名前を作ったり、話していない本に置きかえたりはしません。
+- タイトルが見つからないときは「なし」とだけ返します。`;
+
 const LIMIT = { text: 2000, notes: 4000, history: 24 };
 
 // 文字を決まった長さまでにする（文字でなければ空にする）
@@ -70,6 +77,10 @@ function cut(text, n) {
 // 画面から届いた中身を、たしかめて整える。だめなら null
 export function readAsk(asked) {
   if (!asked || typeof asked != "object") return null;
+  if (asked.mode == "title") {                    // 本のタイトルを取り出す
+    const said = cut(asked.said, 500).trim();
+    return said ? { mode: "title", said: said } : null;
+  }
   if (asked.mode != "talk" && asked.mode != "draft") return null;
   if (!FIELDS[asked.field]) return null;
   const book = { title: cut(asked.book && asked.book.title, 200), author: cut(asked.book && asked.book.author, 200) };
@@ -98,6 +109,9 @@ function context(a) {
 
 // Claude に送る messages を作る
 export function buildMessages(a) {
+  if (a.mode == "title") {
+    return [{ role: "user", content: "本人が話した言葉：「" + a.said + "」" }];
+  }
   if (a.mode == "draft") {
     let text = context(a) + "\nこれまでの対話：\n";
     a.history.forEach(function (h) { text += (h.who == "me" ? "本人：" : "ことのは：") + h.text + "\n"; });
@@ -170,7 +184,7 @@ export default async function (req) {
     output_config: { effort: "low" },          // 短い対話なので、考える量は少なめに
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",                      // 断られたときは、別のモデルで答えなおす
-    system: a.mode == "draft" ? DRAFT_ROLE : TALK_ROLE,
+    system: a.mode == "draft" ? DRAFT_ROLE : a.mode == "title" ? TITLE_ROLE : TALK_ROLE,
     messages: messages
   });
 
