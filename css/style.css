@@ -613,6 +613,13 @@ h1 { font-size: 34px; letter-spacing: .1em; }
 }
 .koto-close { border-color: transparent; color: var(--soft); }
 
+/* 本のタイトルがまだのとき：窓の中で聞く */
+.koto-book { display: none; }
+.koto.needbook .koto-book { display: block; }
+.koto.needbook .koto-answer, .koto.needbook .koto-foot .koto-draft, .koto.needbook .koto-gate { display: none; }
+.koto-book input { flex: 1; min-width: 160px; padding: 6px 10px; font-family: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: 4px; }
+.koto-start { background: var(--accent); border: none; border-radius: 999px; padding: 8px 22px; font-family: inherit; font-size: 15px; color: var(--accent-text); cursor: pointer; }
+
 /* 招待コード：入れるまでは、答える欄と下のボタンをかくす */
 .koto-gate { display: none; }
 .koto.locked .koto-gate { display: block; }

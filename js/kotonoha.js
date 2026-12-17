@@ -16,6 +16,13 @@ let kotoBusy = false;   // ことのはが考えているあいだは true
 const kotoPanel = $(
   '<div class="koto" id="koto">' +
     '<div class="koto-log" aria-live="polite"></div>' +
+    '<div class="koto-book">' +
+      '<p class="koto-say"><span class="koto-name">ことのは</span>こんにちは。どの本について話しましょうか？</p>' +
+      '<div class="koto-row">' +
+        '<input type="text" id="koto-title" placeholder="本のタイトル">' +
+        '<button class="koto-start" type="button">はじめる</button>' +
+      '</div>' +
+    '</div>' +
     '<div class="koto-gate">' +
       '<p class="koto-gate-text">ことのはと話すには、招待コードを入れてください。</p>' +
       '<div class="koto-row">' +
@@ -135,11 +142,6 @@ async function kotoTalkNext() {
 // ===== 「ことのはと話す」を押したとき =====
 $("#write").on("click", ".koto-btn", function () {
   const field = $(this).attr("data-field");
-  if ($("#title").val() == "") {
-    $("#reply").html("ことのはと話す前に、本のタイトルを書いてください。");
-    $("#title").focus();
-    return;
-  }
   if (kotoField == field && kotoPanel.is(":visible")) {   // もう一度押したら、とじる
     kotoClose();
     return;
@@ -153,16 +155,37 @@ $("#write").on("click", ".koto-btn", function () {
   kotoPanel.show();
   $("#koto-answer").val("");
   kotoShow();
+  kotoBegin();
+});
 
+// 対話をはじめる（本のタイトル → 招待コード → ことのはの最初の問い、の順にたしかめる）
+function kotoBegin() {
+  if ($("#title").val().trim() == "") {
+    kotoPanel.addClass("needbook");   // タイトルがまだなら、窓の中で聞く
+    $("#koto-title").val("").focus();
+    return;
+  }
+  kotoPanel.removeClass("needbook");
   if (!kotoCode) {
     kotoPanel.addClass("locked");     // コードを入れるまでは、答える欄をかくす
     $("#koto-code").focus();
     return;
   }
   kotoPanel.removeClass("locked");
-  if (kotoTalk[field].length == 0) {
+  if (kotoTalk[kotoField].length == 0) {
     kotoTalkNext();                   // はじめての欄なら、ことのはから問いかける
   }
+}
+
+// 「はじめる」：窓の中で入れたタイトルを、上の「本のタイトル」欄にも入れる
+kotoPanel.on("click", ".koto-start", function () {
+  const title = $("#koto-title").val().trim();
+  if (title == "") { $("#koto-title").focus(); return; }
+  $("#title").val(title);
+  kotoBegin();
+});
+kotoPanel.on("keydown", "#koto-title", function (e) {
+  if (e.key == "Enter") kotoPanel.find(".koto-start").click();
 });
 
 // ===== 招待コードの「入る」=====

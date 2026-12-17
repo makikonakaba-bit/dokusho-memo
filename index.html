@@ -63,12 +63,12 @@
 
 
       <!-- ５つの視点（三宅香帆『「話が面白い人」は何をどう読んでいるのか』より）。どれも書かなくてよい -->
-      <h2 class="step"><span class="num">2</span>５つの視点<small>気になった視点だけ書けば大丈夫です</small></h2>
+      <h2 class="step"><span class="num">2</span>５つの視点<small>気になった視点だけ書けば大丈夫です。「ことのはと話す」を押すと、ことのはが問いかけます</small></h2>
       <div class="fields five">
         <div class="field tall">
           <div class="label-row">
             <label for="compare">比較</label>
-            <button class="mic" type="button" data-target="compare">話す</button>
+            <button class="mic" type="button" data-target="compare">声で書く</button>
           </div>
           <p class="ask">ほかの本や作品と比べると、何が似ていて、何が違う？</p>
           <textarea id="compare"></textarea>
@@ -76,7 +76,7 @@
         <div class="field tall">
           <div class="label-row">
             <label for="abstract">抽象</label>
-            <button class="mic" type="button" data-target="abstract">話す</button>
+            <button class="mic" type="button" data-target="abstract">声で書く</button>
           </div>
           <p class="ask">この本は、ひとことで言うと何についての本？</p>
           <textarea id="abstract"></textarea>
@@ -84,7 +84,7 @@
         <div class="field tall">
           <div class="label-row">
             <label for="discover">発見</label>
-            <button class="mic" type="button" data-target="discover">話す</button>
+            <button class="mic" type="button" data-target="discover">声で書く</button>
           </div>
           <p class="ask">はっきり書かれていないけれど、何が見えてきた？</p>
           <textarea id="discover"></textarea>
@@ -92,7 +92,7 @@
         <div class="field tall">
           <div class="label-row">
             <label for="trend">流行</label>
-            <button class="mic" type="button" data-target="trend">話す</button>
+            <button class="mic" type="button" data-target="trend">声で書く</button>
           </div>
           <p class="ask">同じ時代のほかの作品にも、どんな関心や価値観が表れている？</p>
           <textarea id="trend"></textarea>
@@ -100,7 +100,7 @@
         <div class="field tall">
           <div class="label-row">
             <label for="fueki">不易</label>
-            <button class="mic" type="button" data-target="fueki">話す</button>
+            <button class="mic" type="button" data-target="fueki">声で書く</button>
           </div>
           <p class="ask">時代が変わっても、どんな人間の悩みや願いがここにある？</p>
           <textarea id="fueki"></textarea>
@@ -114,7 +114,7 @@
         <div class="field tall">
           <div class="label-row">
             <label for="question">質問</label>
-            <button class="mic" type="button" data-target="question">話す</button>
+            <button class="mic" type="button" data-target="question">声で書く</button>
           </div>
           <p class="ask">読んで残った疑問、誰かと話してみたいこと</p>
           <textarea id="question"></textarea>
@@ -127,7 +127,7 @@
         <div class="field tall">
           <div class="label-row">
             <label for="impress">ハイライト</label>
-            <button class="mic" type="button" data-target="impress">話す</button>
+            <button class="mic" type="button" data-target="impress">声で書く</button>
           </div>
           <p class="ask">この本を思い出すために、ひとつ残すなら？</p>
           <textarea id="impress" placeholder="心に残った一文や場面、自分の言葉など、あとで思い出す手がかりを"></textarea>
@@ -654,7 +654,7 @@ $(document).on("click", ".mic", function () {
   rec = new Speech();
   rec.lang = "ja-JP";                       // 日本語で聞きとる
   rec.continuous = true;                    // 止めるまで、聞きつづける
-  const before = $("#" + target).val();     // 話す前に入っていた文字を、覚えておく
+  const before = $("#" + target).val();     // 声を聞く前に入っていた文字を、覚えておく
 
   rec.onresult = function (e) {             // 聞きとれたら（何回も来る）
     let text = "";
