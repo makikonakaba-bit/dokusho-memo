@@ -927,3 +927,22 @@ h1 { letter-spacing: .12em; }
 	cursor: pointer;
 }
 .koto-copy:hover { background: #EEF2F8; }
+
+/* 書く欄の例（placeholder）：ここに書ける、とわかるように、うすい色の手書き風に */
+.form ::placeholder,
+#search::placeholder,
+.tsundoku-add input::placeholder,
+#koto-answer::placeholder {
+	color: #B4BAC4;
+	opacity: 1;
+	font-family: "Zen Kurenaido", "Zen Kaku Gothic New", sans-serif;
+	font-weight: 400;   /* 手書き風の字は、太さが1つだけ */
+}
+/* 例が出ているあいだ（まだ空のとき）だけ、欄の字を手書き風に（書きはじめると、ふだんの字にもどる） */
+.form input:placeholder-shown,
+.form textarea:placeholder-shown,
+#search:placeholder-shown,
+.tsundoku-add input:placeholder-shown,
+#koto-answer:placeholder-shown {
+	font-family: "Zen Kurenaido", "Zen Kaku Gothic New", sans-serif;
+}
