@@ -175,7 +175,7 @@ $("#write").on("click", ".koto-btn", function () {
     kotoClose();
     return;
   }
-  if (rec) rec.stop();
+  micStop();
   kotoField = field;
   if (!kotoTalk[field]) kotoTalk[field] = [];
   $("#write .koto-btn").removeClass("on");
@@ -231,7 +231,7 @@ kotoPanel.on("keydown", "#koto-code", function (e) {
 // ===== 「送る」=====
 kotoPanel.on("click", ".koto-send", function () {
   if (kotoBusy) return;
-  if (rec) rec.stop();                // 声を聞いている途中なら、止める
+  micStop();                // 声を聞いている途中なら、止める
   const text = $("#koto-answer").val().trim();
   if (text == "") {
     kotoNote("「声で答える」を押して話すか、書いてから「送る」を押してください。");
@@ -250,7 +250,7 @@ kotoPanel.on("click", ".koto-send", function () {
 // ===== 「まとめてもらう」：対話をまとめて見せる（欄には入れない）=====
 kotoPanel.on("click", ".koto-draft", async function () {
   if (kotoBusy) return;
-  if (rec) rec.stop();
+  micStop();
   kotoBusy = true;
   kotoShow();
   const field = kotoField;
@@ -281,7 +281,7 @@ kotoPanel.on("click", ".koto-more", function () {
 
 // ===== とじる =====
 function kotoClose() {
-  if (rec) rec.stop();
+  micStop();
   kotoPanel.hide();
   $("#write .koto-btn").removeClass("on");
   kotoField = null;

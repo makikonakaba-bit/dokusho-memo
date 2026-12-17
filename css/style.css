@@ -811,3 +811,6 @@ h1, .step { font-family: "Klee One", "BIZ UDPGothic", sans-serif; font-weight: 6
 	font-size: 16px;
 	box-shadow: 0 8px 24px rgba(20, 30, 50, .3);
 }
+
+/* 不易の読みがな */
+label .ruby { font-size: 13px; font-weight: 400; letter-spacing: 0; }

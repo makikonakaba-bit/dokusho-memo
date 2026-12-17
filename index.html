@@ -63,14 +63,14 @@
 
 
       <!-- ５つの視点（三宅香帆『「話が面白い人」は何をどう読んでいるのか』より）。どれも書かなくてよい -->
-      <h2 class="step"><span class="num">2</span>５つの視点<small>気になった視点だけ書けば大丈夫です。「ことのはと話す」を押すと、ことのはが問いかけます</small></h2>
+      <h2 class="step"><span class="num">2</span>５つの視点<small>気になった視点を一つ。ひとことでも残せます。「ことのはと話す」を押すと、ことのはが問いかけます</small></h2>
       <div class="fields five">
         <div class="field tall">
           <div class="label-row">
             <label for="compare">比較</label>
             <button class="mic" type="button" data-target="compare">声で書く</button>
           </div>
-          <p class="ask">ほかの本や作品と比べると、何が似ていて、何が違う？</p>
+          <p class="ask">何か思い出した作品はありますか？ 比べてみると、何が違いますか？</p>
           <textarea id="compare"></textarea>
         </div>
         <div class="field tall">
@@ -78,7 +78,7 @@
             <label for="abstract">抽象</label>
             <button class="mic" type="button" data-target="abstract">声で書く</button>
           </div>
-          <p class="ask">この本は、ひとことで言うと何についての本？</p>
+          <p class="ask">はじめと終わりで、何が変わりましたか？</p>
           <textarea id="abstract"></textarea>
         </div>
         <div class="field tall">
@@ -86,7 +86,7 @@
             <label for="discover">発見</label>
             <button class="mic" type="button" data-target="discover">声で書く</button>
           </div>
-          <p class="ask">はっきり書かれていないけれど、何が見えてきた？</p>
+          <p class="ask">出てきてもおかしくないのに、描かれていないものはありますか？</p>
           <textarea id="discover"></textarea>
         </div>
         <div class="field tall">
@@ -94,19 +94,19 @@
             <label for="trend">流行</label>
             <button class="mic" type="button" data-target="trend">声で書く</button>
           </div>
-          <p class="ask">同じ時代のほかの作品にも、どんな関心や価値観が表れている？</p>
+          <p class="ask">同じ時期に話題になったものと、どこか通じるところはありますか？</p>
           <textarea id="trend"></textarea>
         </div>
         <div class="field tall">
           <div class="label-row">
-            <label for="fueki">不易</label>
+            <label for="fueki">不易<small class="ruby">（ふえき）</small></label>
             <button class="mic" type="button" data-target="fueki">声で書く</button>
           </div>
-          <p class="ask">時代が変わっても、どんな人間の悩みや願いがここにある？</p>
+          <p class="ask">昔の作品にも、これと似た場面や物語の型がありますか？</p>
           <textarea id="fueki"></textarea>
         </div>
       </div>
-      <p class="source">５つの視点は、三宅香帆『「話が面白い人」は何をどう読んでいるのか』より</p>
+      <p class="source">５つの視点は、三宅香帆『「話が面白い人」は何をどう読んでいるのか』と、TBS CROSS DIG のインタビューを参考にしています</p>
 
       <!-- 質問 -->
       <h2 class="step"><span class="num">3</span>質問</h2>
@@ -633,7 +633,14 @@ $("#tsundoku-list").on("click", ".tsundoku-del", function () {
 // Chrome に入っている「声を文字にする道具」
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-let rec = null;   // 今聞いている道具（聞いていないときは null ＝ からっぽ）
+let rec = null;       // 今聞いている道具（聞いていないときは null ＝ からっぽ）
+let recKeep = false;  // true のあいだは、「止める」を押すまで聞きつづける
+
+// 声を止める（「止める」「送る」「とじる」などから呼ぶ）
+function micStop() {
+  recKeep = false;
+  if (rec) { rec.onresult = null; rec.stop(); }   // 止めたあとに届く言葉は、もう入れない
+}
 
 // あとから作ったボタン（ことのはの「声で答える」）でも動くように、document に見はってもらう
 $(document).on("click", ".mic", function () {
@@ -647,14 +654,25 @@ $(document).on("click", ".mic", function () {
 
   // もう聞いているときに押したら、止める
   if (rec) {
-    rec.stop();
+    micStop();
     return;
   }
 
+  const label = btn.text();                 // もとの文字を覚えておく（「声で書く」「声で答える」）
+  btn.addClass("on");
+  btn.text("止める");                       // 聞いているあいだは「止める」にする
+  recKeep = true;
+  micListen(btn, target, label);
+});
+
+// 聞く。ブラウザは、しばらく黙ると自分で止まってしまうので、
+// 「止める」を押すまでは、止まるたびに聞きなおす
+function micListen(btn, target, label) {
   rec = new Speech();
   rec.lang = "ja-JP";                       // 日本語で聞きとる
-  rec.continuous = true;                    // 止めるまで、聞きつづける
-  const before = $("#" + target).val();     // 声を聞く前に入っていた文字を、覚えておく
+  rec.continuous = true;                    // 話のとぎれでは止めない
+  rec.interimResults = true;                // 話しているとちゅうの言葉も、すぐ見せる
+  const before = $("#" + target).val();     // この回に聞く前に入っていた文字を、覚えておく
 
   rec.onresult = function (e) {             // 聞きとれたら（何回も来る）
     let text = "";
@@ -665,17 +683,24 @@ $(document).on("click", ".mic", function () {
     $("#" + target).val(before + text);     // 「前の文字 ＋ 聞きとった文ぜんぶ」で置きかえる
   };
 
+  rec.onerror = function (e) {              // マイクが使えないときは、聞きなおさない
+    if (e.error == "not-allowed" || e.error == "service-not-allowed" || e.error == "audio-capture") {
+      recKeep = false;
+      $("#reply").html("マイクが使えませんでした。ブラウザのマイクの許可を、たしかめてください。");
+    }
+  };
+
   rec.onend = function () {                 // 止まったら
+    if (recKeep) {                          // まだ「止める」を押していない → 聞きなおす
+      try { micListen(btn, target, label); return; } catch (err) { recKeep = false; }
+    }
     btn.removeClass("on");
-    btn.text(label);                        // ボタンの文字をもどす（「話す」「声で答える」）
+    btn.text(label);                        // ボタンの文字をもどす
     rec = null;                             // からっぽにもどす
   };
 
-  const label = btn.text();                 // もとの文字を覚えておく
-  btn.addClass("on");
-  btn.text("止める");                       // 聞いているあいだは「止める」にする
   rec.start();                              // 聞きはじめる
-});
+}
 
 
 // ===== チャレンジ2：言葉でさがす（1文字打つたびに動く）=====
