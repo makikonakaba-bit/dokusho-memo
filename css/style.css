@@ -706,12 +706,12 @@ h1 { font-size: 34px; letter-spacing: .1em; }
 .koto-send:disabled, .koto-draft:disabled { opacity: .4; cursor: default; }
 
 /* 本のタイトル・招待コードを聞くところ */
-.koto-book, .koto-gate { display: none; padding: 14px 12px; border-top: 1px solid var(--line); }
-.koto.needbook .koto-book { display: block; }
+.koto-gate { display: none; padding: 14px 12px; border-top: 1px solid var(--line); }
 .koto.locked:not(.needbook) .koto-gate { display: block; }
-.koto.needbook .koto-answer, .koto.locked .koto-answer { display: none; }
+.koto.locked:not(.needbook) .koto-answer { display: none; }
+.koto.needbook .koto-draft { display: none; }   /* 本を聞いているあいだは「まとめる」を出さない */
 .koto-gate-text { margin: 0; font-size: 15px; }
-.koto-book input, .koto-gate input { flex: 1; min-width: 140px; padding: 8px 10px; font-family: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: 6px; }
+.koto-gate input { flex: 1; min-width: 140px; padding: 8px 10px; font-family: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: 6px; }
 
 /* 「欄に書きにいく」を押したとき、書く欄を少し光らせる */
 .form textarea.koto-target { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255, 227, 138, .8); }

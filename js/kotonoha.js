@@ -37,13 +37,6 @@ const kotoPanel = $(
       '<button class="koto-close" type="button" aria-label="とじる">×</button>' +
     '</div>' +
     '<div class="koto-log" aria-live="polite"></div>' +
-    '<div class="koto-book">' +
-      '<p class="koto-gate-text">どの本について話しましょうか？</p>' +
-      '<div class="koto-row">' +
-        '<input type="text" id="koto-title" placeholder="本のタイトル">' +
-        '<button class="koto-start" type="button">はじめる</button>' +
-      '</div>' +
-    '</div>' +
     '<div class="koto-gate">' +
       '<p class="koto-gate-text">ことのはと話すには、招待コードを入れてください。</p>' +
       '<div class="koto-row">' +
@@ -77,6 +70,10 @@ function kotoShow() {
   const log = kotoPanel.find(".koto-log");
   log.html("");
   const talk = kotoTalk[kotoField] || [];
+  if (kotoPanel.hasClass("needbook")) {   // 本のタイトルがまだのときは、ことのはが吹き出しでたずねる
+    log.append('<div class="koto-line koto-left">' + KOTO_ICON +
+      '<div><span class="koto-name">ことのは</span><div class="koto-bubbles"><p class="koto-say koto-askbook">ことのはです。どの本について、お話ししましょうか。本のタイトルを、「声で答える」を押して話すか、書いて「送る」を押してください。</p></div></div></div>');
+  }
   for (let i = 0; i < talk.length; i++) {
     const t = talk[i];
     const time = '<span class="koto-time">' + (t.time || "") + '</span>';
@@ -195,11 +192,14 @@ $("#write").on("click", ".koto-btn", function () {
 // 対話をはじめる（本のタイトル → 招待コード → ことのはの最初の問い、の順にたしかめる）
 function kotoBegin() {
   if ($("#title").val().trim() == "") {
-    kotoPanel.addClass("needbook");   // タイトルがまだなら、窓の中で聞く
-    $("#koto-title").val("").focus();
+    kotoPanel.addClass("needbook");   // タイトルがまだなら、ことのはが対話の中で聞く
+    $("#koto-answer").attr("placeholder", "本のタイトル").focus();
+    kotoShow();
     return;
   }
   kotoPanel.removeClass("needbook");
+  kotoShow();                         // 本を聞いた吹き出しを、けす
+  $("#koto-answer").attr("placeholder", "声で答えるか、ここに書く");
   if (!kotoCode) {
     kotoPanel.addClass("locked");     // コードを入れるまでは、答える欄をかくす
     $("#koto-code").focus();
@@ -211,16 +211,6 @@ function kotoBegin() {
   }
 }
 
-// 「はじめる」：窓の中で入れたタイトルを、上の「本のタイトル」欄にも入れる
-kotoPanel.on("click", ".koto-start", function () {
-  const title = $("#koto-title").val().trim();
-  if (title == "") { $("#koto-title").focus(); return; }
-  $("#title").val(title);
-  kotoBegin();
-});
-kotoPanel.on("keydown", "#koto-title", function (e) {
-  if (e.key == "Enter") kotoPanel.find(".koto-start").click();
-});
 
 // ===== 招待コードの「入る」=====
 kotoPanel.on("click", ".koto-enter", async function () {
@@ -247,8 +237,13 @@ kotoPanel.on("click", ".koto-send", function () {
     kotoNote("「声で答える」を押して話すか、書いてから「送る」を押してください。");
     return;
   }
-  kotoTalk[kotoField].push({ who: "me", text: text, time: kotoTime() });
   $("#koto-answer").val("");
+  if (kotoPanel.hasClass("needbook")) {   // 本のタイトルの答え：上の「本のタイトル」欄に入れて、対話をはじめる
+    $("#title").val(text.replace(/[。、「」『』]/g, ""));
+    kotoBegin();
+    return;
+  }
+  kotoTalk[kotoField].push({ who: "me", text: text, time: kotoTime() });
   kotoTalkNext();
 });
 
