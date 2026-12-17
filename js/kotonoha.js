@@ -12,6 +12,7 @@ let kotoCode = localStorage.getItem("koto-code") || "";   // 招待コード（�
 let kotoTalk = {};      // 欄ごとの対話 { compare: [{ who: "koto", text: "…", time: "10:05" }, …], … }
 let kotoField = null;   // いま対話している欄（していないときは null）
 let kotoBusy = false;   // ことのはが考えているあいだは true
+const KOTO_ICON = '<span class="koto-icon" aria-hidden="true"><img src="img/kotonoha.png" alt=""></span>';   // ことのはの顔（葉っぱ）
 
 // 欄の名前（「比較」など）を、FIELDS から取り出す
 function kotoFieldName(key) {
@@ -31,7 +32,7 @@ function kotoTime() {
 const kotoPanel = $(
   '<div class="koto" id="koto" role="dialog" aria-label="ことのはとの対話">' +
     '<div class="koto-head" title="ここをつかんで、窓を動かせます">' +
-      '<span class="koto-icon" aria-hidden="true">こ</span>' +
+      KOTO_ICON +
       '<span class="koto-title">ことのは<small class="koto-field"></small></span>' +
       '<button class="koto-close" type="button" aria-label="とじる">×</button>' +
     '</div>' +
@@ -80,13 +81,13 @@ function kotoShow() {
     const t = talk[i];
     const time = '<span class="koto-time">' + (t.time || "") + '</span>';
     if (t.who == "koto") {
-      log.append('<div class="koto-line koto-left"><span class="koto-icon" aria-hidden="true">こ</span>' +
+      log.append('<div class="koto-line koto-left">' + KOTO_ICON +
         '<div><span class="koto-name">ことのは</span><div class="koto-bubbles"><p class="koto-say">' + esc(t.text) + '</p>' + time + '</div></div></div>');
     } else if (t.who == "me") {
       log.append('<div class="koto-line koto-right"><div class="koto-bubbles">' + time + '<p class="koto-me">' + esc(t.text) + '</p></div></div>');
     } else if (t.who == "draft") {
       // ことのはのまとめ：書き写すためのメモ（えらんでコピーできないようにしてある）
-      log.append('<div class="koto-line koto-left"><span class="koto-icon" aria-hidden="true">こ</span>' +
+      log.append('<div class="koto-line koto-left">' + KOTO_ICON +
         '<div><span class="koto-name">ことのは</span>' +
         '<div class="koto-memo"><p class="koto-memo-head">ここまでのお話を、まとめてみました</p>' +
         '<p class="koto-memo-text">' + esc(t.text) + '</p>' +
@@ -96,7 +97,7 @@ function kotoShow() {
     }
   }
   if (kotoBusy) {
-    log.append('<div class="koto-line koto-left"><span class="koto-icon" aria-hidden="true">こ</span><p class="koto-say koto-wait">…</p></div>');
+    log.append('<div class="koto-line koto-left">' + KOTO_ICON + '<p class="koto-say koto-wait">…</p></div>');
   }
   // 自分が1回でも答えたら「まとめてもらう」を押せる
   const answered = talk.some(function (t) { return t.who == "me"; });
@@ -345,3 +346,24 @@ function kotoKeepInside() {
 $(window).on("resize", function () {
   if (kotoPanel.is(":visible")) kotoKeepInside();
 });
+
+// ===== コピペはしない：ことのはの言葉は、見ながら自分の手で書き写す =====
+// ・窓の中の言葉は、えらべない・コピーできない（右クリックのメニューも出さない）
+// ・メモの欄には、貼りつけ・ドラッグでの持ちこみができない（声で書く・手で書くはできる）
+kotoPanel.on("copy cut contextmenu dragstart", ".koto-log", function (e) {
+  e.preventDefault();
+});
+const kotoHandFields = FIELDS.map(function (f) { return "#" + f.key; }).join(", ");
+$("#write").on("paste drop", kotoHandFields, function (e) {
+  e.preventDefault();
+  kotoToast("ここは、ご自身の手で書く欄です。貼りつけはできません。");
+});
+
+// 画面の下に、少しのあいだだけ出るお知らせ
+const kotoToastBox = $('<p class="koto-toast" role="status"></p>').appendTo("body").hide();
+let kotoToastTimer = null;
+function kotoToast(text) {
+  kotoToastBox.text(text).stop(true, true).fadeIn(150);
+  clearTimeout(kotoToastTimer);
+  kotoToastTimer = setTimeout(function () { kotoToastBox.fadeOut(300); }, 2600);
+}
