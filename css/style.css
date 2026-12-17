@@ -817,9 +817,6 @@ h1 { letter-spacing: .12em; }
 	box-shadow: 0 8px 24px rgba(20, 30, 50, .3);
 }
 
-/* 不易の読みがな */
-label .ruby { font-size: 13px; font-weight: 400; letter-spacing: 0; }
-
 /* 「大きく」：話の全体が見えるように、窓を画面いっぱい近くまで広げる */
 .koto-size {
 	background: transparent;
