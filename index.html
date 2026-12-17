@@ -64,7 +64,22 @@
           <label><input type="radio" name="kind" value="紙の本" checked> 紙の本</label>
           <label><input type="radio" name="kind" value="Kindle"> Kindle</label>
         </div>
-  
+
+      </div>
+
+      <!-- 表紙の画像（なくてもよい）：このブラウザの中だけにしまう。どこにも送らない -->
+      <div class="field cover-field">
+        <span class="cover-label">表紙の画像（なくても大丈夫です）</span>
+        <div class="cover-pick">
+          <img id="cover-preview" class="cover-preview" alt="表紙の見本" hidden>
+          <div class="cover-buttons">
+            <label class="cover-btn">画像をえらぶ<input type="file" id="cover-file" accept="image/*"></label>
+            <label class="cover-btn cover-camera">写真をとる<input type="file" id="cover-camera" accept="image/*" capture="environment"></label>
+            <button class="cover-btn cover-remove" id="cover-remove" type="button" hidden>画像を外す</button>
+          </div>
+        </div>
+        <p class="cover-msg" id="cover-msg" role="status"></p>
+        <p class="cover-note">表紙は自分用です。公開するときは、使ってよい画像か確かめてください</p>
       </div>
 
 
@@ -264,6 +279,145 @@ function coverColor(title) {
   return n % 6;
 }
 
+// ===== 表紙の画像 =====
+// ・メモ（dokusho）には入れず、別の引き出し（dokusho-covers）に、本のタイトルごとに1枚だけしまう
+//   例： { "沈黙": "data:image/jpeg;base64,…", "深い河": "…" }
+// ・このブラウザの中だけにしまう。どこにも送らない
+let covers = {};
+try {
+  covers = JSON.parse(localStorage.getItem("dokusho-covers") || "{}") || {};
+} catch (e) {
+  covers = {};   // 中身がこわれていたら、からっぽから
+}
+let coverNow = "";         // 「書く」画面で、いま選ばれている表紙（なければ ""）
+let coverTouched = false;  // 「書く」画面で、表紙をえらんだり外したりしたか
+
+// その本の表紙（なければ ""）。自分で作った形の画像だけを使う
+function coverOf(title) {
+  const src = covers[title] || "";
+  return src.startsWith("data:image/jpeg;base64,") ? src : "";
+}
+
+// 「書く」画面の見本を、今の表紙に合わせる
+function coverPreview() {
+  if (coverNow) {
+    $("#cover-preview").attr("src", coverNow).prop("hidden", false);
+    $("#cover-remove").prop("hidden", false);
+  } else {
+    $("#cover-preview").removeAttr("src").prop("hidden", true);
+    $("#cover-remove").prop("hidden", true);
+  }
+}
+
+// タイトルに合わせて、しまってある表紙を見本に出す（同じ本には、同じ表紙）
+function coverShowFor(title) {
+  coverNow = coverOf(title);
+  coverTouched = false;
+  $("#cover-msg").text("");
+  coverPreview();
+}
+
+// えらんだ画像を、横300ピクセルくらいの JPEG にする
+function coverShrink(file) {
+  return new Promise(function (resolve, reject) {
+    if (!file.type.startsWith("image/")) {
+      reject();
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      const w = Math.min(300, img.naturalWidth);                         // 小さい画像は、そのまま
+      const h = Math.round(img.naturalHeight * w / img.naturalWidth);    // 縦横の比率は変えない
+      if (!w || !h) {
+        reject();
+        return;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#FFFFFF";          // すきとおった部分は、白に
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      reject();
+    };
+    img.src = url;
+  });
+}
+
+// 「画像をえらぶ」「写真をとる」
+$("#cover-file, #cover-camera").on("change", async function () {
+  const file = this.files[0];
+  this.value = "";   // 同じ画像を、もう一度えらべるように
+  if (!file) return;
+  try {
+    coverNow = await coverShrink(file);
+    coverTouched = true;
+    $("#cover-msg").text("");
+  } catch (e) {
+    $("#cover-msg").text("ごめんなさい、この画像は読みこめませんでした。JPEG や PNG の写真で、もう一度ためしてみてください。");
+  }
+  coverPreview();
+});
+
+// 「画像を外す」
+$("#cover-remove").on("click", function () {
+  coverNow = "";
+  coverTouched = true;
+  $("#cover-msg").text("");
+  coverPreview();
+});
+
+// タイトルを書きかえたら、その本の表紙を見本に出す（自分でえらんだ表紙は、そのまま）
+$("#title").on("change", function () {
+  if (coverTouched) return;
+  const title = $(this).val().trim();
+  if (editing !== null && !coverOf(title)) {
+    return;   // 直しているときは、前のタイトルの表紙を、新しいタイトルにうつす（見本も、そのまま）
+  }
+  coverShowFor(title);
+});
+
+// 表紙を引き出しにしまう。入らなかったら false（メモは、もう保存してある）
+// title：保存したメモのタイトル、oldTitle：直す前のタイトル（新しいメモなら ""）
+function coverSave(title, oldTitle) {
+  const before = JSON.stringify(covers);
+  if (coverTouched) {
+    if (coverNow) {
+      covers[title] = coverNow;
+    } else {
+      delete covers[title];
+    }
+  } else if (oldTitle && oldTitle != title && covers[oldTitle] && !covers[title]) {
+    covers[title] = covers[oldTitle];   // タイトルを変えても、表紙が消えないように
+  }
+  coverTidy();
+  const after = JSON.stringify(covers);
+  if (after == before) return true;
+  try {
+    localStorage.setItem("dokusho-covers", after);
+    return true;
+  } catch (e) {
+    covers = JSON.parse(before);   // 入らなかったので、元にもどす
+    return false;
+  }
+}
+
+// どのメモにも使われていない表紙を、かたづける
+function coverTidy() {
+  for (const title in covers) {
+    if (!records.some(function (r) { return r.title == title; })) {
+      delete covers[title];
+    }
+  }
+}
+
 // 前に書いたメモには date がないので、day の文字から作る
 // 例： "2026年9月4日（金）" → "2026-09-04"
 for (let i = 0; i < records.length; i++) {
@@ -376,11 +530,18 @@ function showList() {
 
     // 本の表紙：上に日付、まん中にタイトルと著者、下の帯にハイライト
     const md = Number(r.date.slice(5, 7)) + "/" + Number(r.date.slice(8, 10));   // "2026-11-05" → "11/5"
-    let html = '<button class="cover c' + coverColor(r.title) + '" type="button" data-index="' + i + '">';
+    const img = coverOf(r.title);   // 表紙の画像（なければ ""）
+    let html = '<button class="cover c' + coverColor(r.title) + (img ? ' has-img' : '') + '" type="button" data-index="' + i + '">';
     html += '<span class="cover-date">' + md + '</span>';
-    html += '<span class="cover-title">' + esc(r.title) + '</span>';
-    if (r.author) {
-      html += '<span class="cover-author">' + esc(r.author) + '</span>';
+    if (img) {
+      // 画像の表紙：比率は変えず、切らずに見せる（題名は、読み上げのために残す）
+      html += '<img class="cover-img" src="' + esc(img) + '" alt="">';
+      html += '<span class="cover-title sr-only">' + esc(r.title) + '</span>';
+    } else {
+      html += '<span class="cover-title">' + esc(r.title) + '</span>';
+      if (r.author) {
+        html += '<span class="cover-author">' + esc(r.author) + '</span>';
+      }
     }
     if (r.impress != "") {
       html += '<span class="obi">' + esc(r.impress) + '</span>';   // ハイライトは「帯」に
@@ -456,6 +617,7 @@ $("#save").on("click", function () {
   if (kotoTalk.length > 0) {
     record.koto = kotoTalk.slice();   // ことのはとの対話も、メモといっしょにしまう（直すときに続きから話せる）
   }
+  const oldTitle = editing === null ? "" : records[editing].title;   // 直す前のタイトル（表紙をうつすため）
    if (editing === null) {
     // 新しいメモ → 箱のうしろに足す
     records.push(record);
@@ -474,6 +636,11 @@ $("#save").on("click", function () {
   // 箱を文字（JSON）にして、引き出しにしまう
   localStorage.setItem("dokusho", JSON.stringify(records));
 
+  // 表紙は、メモのあとで、別の引き出しにしまう（入らなくても、メモはもう保存してある）
+  if (!coverSave(title, oldTitle)) {
+    $("#reply").append("<br>ただ、画像は保存できませんでした（このブラウザにしまえる量が、いっぱいでした）。");
+  }
+  coverShowFor(title);   // 同じ本を続けて書くときも、同じ表紙が出るように
 
   // タイトルは残して（同じ本を続けて書くことが多いので）、ほかの欄を空にする
   for (let j = 0; j < FIELDS.length; j++) {
@@ -491,7 +658,10 @@ $("#clear").on("click", function () {
     return;   // 「キャンセル」なら、ここで終わり
   }
   localStorage.removeItem("dokusho");
+  localStorage.removeItem("dokusho-covers");   // 表紙も一緒に消す
   records = [];
+  covers = {};
+  coverShowFor("");
   editing = null;   // 直している途中でも、からっぽにもどす
   showList();
   $("#reply").html("全部消しました。");
@@ -501,6 +671,10 @@ $("#clear").on("click", function () {
 function openDetail(i) {
   const r = records[i];
   let html = '<div class="sheet-band c' + coverColor(r.title) + '"></div>';
+  const img = coverOf(r.title);
+  if (img) {
+    html += '<img class="sheet-cover" src="' + esc(img) + '" alt="『' + esc(r.title) + '』の表紙">';   // 表紙を小さく
+  }
   html += '<p class="meta"><span class="book" title="この本のメモだけを並べる">' + esc(r.title) + '</span>';
   if (r.author) {
     html += '<span class="author">' + esc(r.author) + '</span>';
@@ -579,6 +753,7 @@ $("#detail").on("click", ".edit", function () {
     $("#" + FIELDS[j].key).val(r[FIELDS[j].key] || "");
   }
   lensSync();    // 書いてある視点の欄だけ、開く
+  coverShowFor(r.title);   // その本の表紙を、見本に出す
 
   editing = i;   // 「今は i 番目を直している」と覚えておく
   closeDetail();
@@ -600,6 +775,8 @@ $("#detail").on("click", ".delete", function () {
 
   records.splice(i, 1);                                     // 箱の i 番目から、1つだけ取りのぞく
   localStorage.setItem("dokusho", JSON.stringify(records)); // 減った箱を、引き出しにしまいなおす
+  coverTidy();                                              // その本のメモがなくなったら、表紙もかたづける
+  localStorage.setItem("dokusho-covers", JSON.stringify(covers));
   editing = null;                                           // 直している途中でも、からっぽにもどす
   closeDetail();
   showList();                                               // 本だなを並べなおす
