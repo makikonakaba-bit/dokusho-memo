@@ -8,6 +8,15 @@ import Anthropic from "@anthropic-ai/sdk";
 
 const MODEL = "claude-opus-5-5";
 
+// ことのはの終わりの日：この時から Claude に取りつがない（API キーを止め忘れても、料金がかからないように）
+// 読む・書く・本だなは画面だけで動くので、止まらない。日時は環境変数 KOTONOHA_END で変えられる
+export const KOTONOHA_END = "2027-03-01T00:00:00+09:00";   // 2027年2月28日いっぱいまで
+export function ended(now, end) {
+  const t = new Date(end || KOTONOHA_END);
+  if (isNaN(t)) return false;
+  return (now || new Date()) >= t;
+}
+
 // 欄の名前と、その欄でことのはが一緒に考えること
 export const FIELDS = {
   compare:  { name: "比較", focus: "ほかの本や作品（映画・漫画・できごとでもよい）と比べて、何が似ていて、何が違うか。くらべる相手を、本人の記憶から引き出す。" },
@@ -121,6 +130,9 @@ function reply(obj, status) {
 
 export default async function (req) {
   if (req.method != "POST") return reply({ error: "POST だけを受けつけます" }, 405);
+  if (ended(new Date(), Netlify.env.get("KOTONOHA_END"))) {
+    return reply({ error: "ことのはは、2月末でお休みに入りました。メモを書く・読み返すは、これまでどおり使えます。", code: "ended" }, 410);
+  }
 
   const code = codeState(req.headers.get("x-invite-code"), Netlify.env.get("KOTONOHA_CODE"));
   if (code == "no_code_set") return reply({ error: "招待コードが、まだ設定されていません", code: code }, 503);
