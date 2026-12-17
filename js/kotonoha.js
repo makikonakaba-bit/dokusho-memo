@@ -193,10 +193,11 @@ async function kotoTalkNext() {
 
 // ===== 「ことのはと話す」を押したとき =====
 $("#write").on("click", ".koto-open", function () {
-  if (kotoPanel.is(":visible")) {   // もう一度押したら、とじる
+  if (kotoPanel.is(":visible") && !kotoPanel.hasClass("leaving")) {   // もう一度押したら、とじる
     kotoClose();
     return;
   }
+  kotoPanel.stop(true, true).removeClass("leaving");   // 消えていくとちゅうなら、とめる
   micStop();
   $("#write .koto-open").addClass("on");
   kotoPanel.find(".koto-field").text($("#title").val().trim() ? "・『" + $("#title").val().trim() + "』" : "");
@@ -307,16 +308,34 @@ kotoPanel.on("click", ".koto-more", function () {
 // ===== とじる =====
 function kotoClose() {
   micStop();
-  kotoPanel.hide();
+  kotoPanel.stop(true, true).removeClass("leaving").hide();
   $("#write .koto-open").removeClass("on");
 }
 kotoPanel.on("click", ".koto-close", kotoClose);
 
 // 新しいメモを書きはじめるとき（書きとめた・直しはじめた）は、対話をからっぽにもどす
-function kotoReset() {
-  kotoClose();
+// fade が true（書きとめたとき）なら、ことのはがひとこと残して、窓がゆっくり消えていく
+function kotoReset(fade) {
+  micStop();
+  $("#write .koto-open").removeClass("on");
   kotoTalk = [];
   kotoBook = [];
+  if (fade && kotoPanel.is(":visible")) {
+    const log = kotoPanel.find(".koto-log");
+    log.append('<p class="koto-bye">書きとめました。<br>この対話も、メモといっしょに本だなへ。<br>またいつでも、続きを。</p>');
+    log.scrollTop(log.prop("scrollHeight"));
+    kotoPanel.addClass("leaving")                  // 消えていくあいだは、押せない
+      .delay(1600)                                 // ひと呼吸おいてから
+      .fadeOut(2400, function () { kotoPanel.removeClass("leaving"); });   // 吐く息のように、ゆっくり
+  } else {
+    kotoClose();
+  }
+}
+
+// 「直す」：そのメモにしまってあった対話を、もどす（続きから話せる）
+function kotoLoad(talk) {
+  kotoReset();
+  kotoTalk = (talk || []).map(function (t) { return Object.assign({}, t); });
 }
 
 // ===== 窓を、上の帯をつかんで動かす =====

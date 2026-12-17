@@ -946,3 +946,15 @@ h1 { letter-spacing: .12em; }
 #koto-answer:placeholder-shown {
 	font-family: "Zen Kurenaido", "Zen Kaku Gothic New", sans-serif;
 }
+
+/* 書きとめたあと：ことのはのひとこと → 窓がゆっくり消えていく */
+.koto-bye {
+	margin: 14px auto 8px;
+	max-width: 360px;
+	font-size: 14px;
+	line-height: 1.8;
+	color: #4A5A72;
+	text-align: center;
+	letter-spacing: .05em;
+}
+.koto.leaving { pointer-events: none; }

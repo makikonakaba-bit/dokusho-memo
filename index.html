@@ -453,6 +453,9 @@ $("#save").on("click", function () {
     record[FIELDS[j].key] = texts[FIELDS[j].key];
   }
   record.question = editing === null ? "" : (records[editing].question || "");   // 前のメモの質問は、消さずに残す
+  if (kotoTalk.length > 0) {
+    record.koto = kotoTalk.slice();   // ことのはとの対話も、メモといっしょにしまう（直すときに続きから話せる）
+  }
    if (editing === null) {
     // 新しいメモ → 箱のうしろに足す
     records.push(record);
@@ -477,7 +480,7 @@ $("#save").on("click", function () {
     $("#" + FIELDS[j].key).val("");
   }
   lensSync();    // 視点の欄を、とじる
-  kotoReset();   // ことのはとの対話も、からっぽにもどす
+  kotoReset(true);   // ことのはとの対話も、からっぽにもどす（窓は、ゆっくり消えていく）
 
   showList();
 });
@@ -579,10 +582,10 @@ $("#detail").on("click", ".edit", function () {
 
   editing = i;   // 「今は i 番目を直している」と覚えておく
   closeDetail();
-  kotoReset();   // ことのはとの対話を、からっぽにもどす
+  kotoLoad(r.koto);   // しまってあった、ことのはとの対話をもどす
 
   $('.tab[data-panel="write"]').click();   // 「書く」タブを押したことにする
-  $("#reply").html("「" + r.title + "」のメモを直しています。");
+  $("#reply").html("「" + r.title + "」のメモを直しています。" + (r.koto && r.koto.length ? "ことのはとの対話も、続きから話せます。" : ""));
 });
 
 
