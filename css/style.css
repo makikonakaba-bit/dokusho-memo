@@ -1208,3 +1208,25 @@ h1 { letter-spacing: .12em; }
 	.yoin.show { opacity: 1; }
 	.yoin.show.leave { opacity: 0; }
 }
+
+/* ===== 話す前の、ひと呼吸 ===== */
+.koto.breathing .koto-gate,
+.koto.breathing .koto-answer { display: none !important; }
+.koto-breath { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 12px 18px; }
+.koto-breath-leaf { position: relative; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+.koto-breath-leaf::before {          /* 葉っぱのまわりの、波紋 */
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 228, 140, .55) 0%, rgba(255, 228, 140, 0) 70%);
+  transform: scale(.7); transition: transform 4s ease-in-out;
+}
+.koto-breath-leaf .koto-icon { width: 64px; height: 64px; transform: scale(.85); transition: transform 4s ease-in-out; }
+.koto-breath.in .koto-breath-leaf::before { transform: scale(1.35); }
+.koto-breath.in .koto-breath-leaf .koto-icon { transform: scale(1.25); }
+.koto-breath.out .koto-breath-leaf::before,
+.koto-breath.out .koto-breath-leaf .koto-icon { transition-duration: 6s; transform: scale(.8); }
+.koto-breath-word { font-family: "Zen Old Mincho", serif; font-size: 26px; letter-spacing: .3em; margin: 0 0 12px; color: var(--ink); animation: koto-rise 1.2s ease both; }
+.koto-breath-sub { font-size: 15px; line-height: 1.9; color: #6B7280; margin: 0 0 18px; }
+.koto-breath-skip { background: none; border: none; color: #9AA1AC; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 6px 10px; }
+@media (prefers-reduced-motion: reduce) {
+	.koto-breath-leaf::before, .koto-breath-leaf .koto-icon { transition: none; }
+}

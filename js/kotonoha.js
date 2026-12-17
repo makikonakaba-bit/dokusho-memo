@@ -219,9 +219,56 @@ $("#write").on("click", ".koto-open", function () {
   kotoPanel.show();
   kotoKeepInside();
   $("#koto-answer").val("");
+  if (kotoTalk.length == 0 && kotoBook.length == 0) {
+    kotoBreathe(function () {         // はじめて話すときは、ひと呼吸してから
+      kotoShow();
+      kotoBegin();
+    });
+    return;
+  }
   kotoShow();
   kotoBegin();
 });
+
+// ===== 話す前の、ひと呼吸 =====
+// 葉っぱがふくらむあいだに「吸って」、しぼむあいだに「吐いて」。終わったら（または「とばす」で）対話へ
+let kotoBreathTimers = [];
+function kotoBreathStop() {
+  for (let i = 0; i < kotoBreathTimers.length; i++) clearTimeout(kotoBreathTimers[i]);
+  kotoBreathTimers = [];
+  kotoPanel.removeClass("breathing");
+}
+function kotoBreathe(done) {
+  kotoBreathStop();
+  const title = $("#title").val().trim();
+  const book = $("<span>").text(title).html();   // タイトルは文字として入れる（タグとして読ませない）
+  const think = title ? "『" + book + "』のことを、ひとつ思い浮かべてみましょう。" : "この本のことを、ひとつ思い浮かべてみましょう。";
+  kotoPanel.addClass("breathing");
+  kotoPanel.find(".koto-log").html(
+    '<div class="koto-breath">' +
+      '<div class="koto-breath-leaf">' + KOTO_ICON + '</div>' +
+      '<p class="koto-breath-word" aria-live="polite">吸って</p>' +
+      '<p class="koto-breath-sub">話す前に、ひと呼吸。<br>' + think + '</p>' +
+      '<button class="koto-breath-skip" type="button">とばす</button>' +
+    '</div>'
+  );
+  const box = kotoPanel.find(".koto-breath");
+  box.find(".koto-breath-skip").on("click", finish);
+  kotoBreathTimers.push(setTimeout(function () {
+    box.addClass("in");               // 4秒かけて、葉っぱがふくらむ
+  }, 60));
+  kotoBreathTimers.push(setTimeout(function () {
+    const word = box.find(".koto-breath-word");
+    word.replaceWith(word.clone().text("吐いて"));   // 入れかえると、文字がもう一度ふわっと出る
+    box.removeClass("in").addClass("out");          // 6秒かけて、しぼむ
+  }, 4000));
+  kotoBreathTimers.push(setTimeout(finish, 11000));
+  function finish() {
+    if (!kotoPanel.hasClass("breathing")) return;
+    kotoBreathStop();
+    done();
+  }
+}
 
 // 対話をはじめる（招待コード → 本のタイトル → ことのはの最初の問い、の順にたしかめる）
 function kotoBegin() {
@@ -323,6 +370,7 @@ kotoPanel.on("click", ".koto-more", function () {
 
 // ===== とじる =====
 function kotoClose() {
+  kotoBreathStop();
   micStop();
   kotoPanel.stop(true, true).removeClass("leaving").hide();
   $("#write .koto-open").removeClass("on");
