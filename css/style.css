@@ -613,8 +613,6 @@ h1 { font-size: 34px; letter-spacing: .1em; }
 	overflow-y: auto;
 	padding: 16px 14px 6px;
 	background: #D9E3F0;
-	user-select: none;            /* ことのはとの言葉は、コピーせず、見ながら書き写す */
-	-webkit-user-select: none;
 }
 .koto-line { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
 .koto-right { justify-content: flex-end; }
@@ -635,7 +633,7 @@ h1 { font-size: 34px; letter-spacing: .1em; }
 .koto-wait { color: var(--soft); letter-spacing: .3em; }
 .koto-note { margin: 0 0 10px; font-size: 13px; color: #A0522D; text-align: center; }
 
-/* ことのはのまとめ：書き写すためのメモ（えらんでコピーはできない） */
+/* ことのはのまとめ（コピーして欄に貼りつけられる） */
 .koto-memo {
 	max-width: calc(var(--bubble, 340px) + 20px);
 	padding: 10px 12px;
@@ -648,8 +646,6 @@ h1 { font-size: 34px; letter-spacing: .1em; }
 	font-size: 16px;
 	line-height: 1.8;
 	white-space: pre-wrap;
-	user-select: none;            /* コピペではなく、見ながら書き写す */
-	-webkit-user-select: none;
 }
 .koto-memo-tip { margin: 0; font-size: 12px; line-height: 1.6; color: var(--soft); }
 
@@ -916,3 +912,18 @@ h1 { letter-spacing: .12em; }
 	.tagline { font-size: 13px; letter-spacing: .04em; }
 	.today { margin-bottom: 28px; }
 }
+
+/* 「まとめをコピー」 */
+.koto-copy {
+	margin: 8px 0 2px;
+	padding: 4px 14px;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--accent);
+	background: #FFFFFF;
+	border: 1px solid var(--accent);
+	border-radius: 999px;
+	cursor: pointer;
+}
+.koto-copy:hover { background: #EEF2F8; }

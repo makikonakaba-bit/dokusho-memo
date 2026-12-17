@@ -5,7 +5,7 @@
 //   「『不易』の気づきかもしれません」のように、５つの視点の名前をそっと添える
 // ・対話は LINE のように：ことのはは左、自分は右。答えは「声で答える」で声に出す
 // ・「まとめる」を押すと、ことのはが対話をまとめ、どの視点の欄に書くとよさそうかを添える。欄には入れない
-//   → まとめを見ながら、自分の手で欄に書き写す（転記する）ことで、言葉を自分のものにする
+//   → まとめはコピーして欄に貼りつけても、見ながら自分の言葉で書いてもよい
 // ・ことのはの頼み方は、Netlify の係（netlify/edge-functions/kotonoha.js）の中にある
 // =====================================================
 
@@ -102,16 +102,17 @@ function kotoShow() {
     } else if (t.who == "me") {
       log.append('<div class="koto-line koto-right"><div class="koto-bubbles">' + time + '<p class="koto-me">' + esc(t.text) + '</p></div></div>');
     } else if (t.who == "draft") {
-      // ことのはのまとめ：書き写すためのメモ（えらんでコピーできないようにしてある）
+      // ことのはのまとめ：コピーして欄に貼りつけられる
       const name = kotoFieldName(t.field);
       const tip = t.field == "impress"
-        ? "この本を思い出す手がかりになりそうです。この言葉を見ながら、「ハイライト」の欄に、ご自身の手で書き写してみてください。"
-        : "「" + name + "」の気づきかもしれません。この言葉を見ながら、その欄に、ご自身の手で書き写してみてください。";
+        ? "この本を思い出す手がかりになりそうです。「ハイライト」の欄に、残してみてください。"
+        : "「" + name + "」の気づきかもしれません。その欄に、残してみてください。";
       log.append('<div class="koto-line koto-left">' + KOTO_ICON +
         '<div><span class="koto-name">ことのは</span>' +
         '<div class="koto-memo"><p class="koto-memo-head">ここまでのお話を、まとめてみました</p>' +
         '<p class="koto-memo-text">' + esc(t.text) + '</p>' +
-        '<p class="koto-memo-tip">' + tip + '書きながら、自分の言葉に直してかまいません。</p>' +
+        '<p class="koto-memo-tip">' + tip + 'コピーして貼りつけても、自分の言葉に直してもかまいません。</p>' +
+        '<button class="koto-copy" type="button">まとめをコピー</button>' +
         kotoGotoButtons(t.field) +
         '</div></div></div>');
     }
@@ -366,17 +367,27 @@ $(window).on("resize", function () {
   if (kotoPanel.is(":visible")) kotoKeepInside();
 });
 
-// ===== コピペはしない：ことのはの言葉は、見ながら自分の手で書き写す =====
-// ・窓の中の言葉は、えらべない・コピーできない（右クリックのメニューも出さない）
-// ・メモの欄には、貼りつけ・ドラッグでの持ちこみができない（声で書く・手で書くはできる）
-kotoPanel.on("copy cut contextmenu dragstart", ".koto-log", function (e) {
-  e.preventDefault();
+// ===== 「まとめをコピー」：まとめの言葉をコピーして、欄に貼りつけられるように =====
+// （対話の言葉も、ふつうにえらんでコピーできる）
+kotoPanel.on("click", ".koto-copy", function () {
+  const text = $(this).closest(".koto-memo").find(".koto-memo-text").text();
+  const done = function () { kotoToast("コピーしました。欄に貼りつけられます。"); };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done, function () { kotoCopyOld(text) && done(); });
+  } else if (kotoCopyOld(text)) {
+    done();
+  }
 });
-const kotoHandFields = FIELDS.map(function (f) { return "#" + f.key; }).join(", ");
-$("#write").on("paste drop", kotoHandFields, function (e) {
-  e.preventDefault();
-  kotoToast("ここは、ご自身の手で書く欄です。貼りつけはできません。");
-});
+// 古いやり方：見えない欄に入れて、えらんでコピーする
+function kotoCopyOld(text) {
+  const box = $("<textarea>").val(text).css({ position: "fixed", top: 0, left: 0, opacity: 0 }).appendTo("body");
+  box[0].select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  box.remove();
+  if (!ok) kotoToast("コピーできませんでした。言葉をえらんでコピーしてください。");
+  return ok;
+}
 
 // 画面の下に、少しのあいだだけ出るお知らせ
 const kotoToastBox = $('<p class="koto-toast" role="status"></p>').appendTo("body").hide();
