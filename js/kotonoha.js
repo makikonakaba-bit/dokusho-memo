@@ -1,23 +1,43 @@
 // =====================================================
 // ことのは：欄ごとに、声で対話しながら考えを深める
-// ・各欄の「ことのはと話す」を押すと、その欄の下に対話の窓がひらく
-// ・ことのはが問いかけ → 声で答える（「声で答える」ボタン）→ 送る、をくり返す
-// ・「欄にまとめる」で、対話から下書きを作り、欄に入れる（そのあと自分の言葉に整える）
+// ・各欄の「ことのはと話す」を押すと、ことのはの窓（ポップアップ）がひらく。窓は上の帯をつかんで動かせる
+// ・対話は LINE のように：ことのはは左、自分は右。答えは「声で答える」で声に出す
+// ・「まとめる」を押すと、ことのはが対話をまとめて見せる。欄には入れない
+//   → まとめを見ながら、自分の手で欄に書き写す（転記する）ことで、言葉を自分のものにする
 // ・ことのはの頼み方は、Netlify の係（netlify/edge-functions/kotonoha.js）の中にある
 // =====================================================
 
 const KOTO_URL = "/api/kotonoha";
 let kotoCode = localStorage.getItem("koto-code") || "";   // 招待コード（一度入れたら、引き出しに覚えておく）
-let kotoTalk = {};      // 欄ごとの対話 { compare: [{ who: "koto", text: "…" }, { who: "me", text: "…" }], … }
+let kotoTalk = {};      // 欄ごとの対話 { compare: [{ who: "koto", text: "…", time: "10:05" }, …], … }
 let kotoField = null;   // いま対話している欄（していないときは null）
 let kotoBusy = false;   // ことのはが考えているあいだは true
 
-// ===== 対話の窓（1つだけ作って、押された欄へ動かして使う）=====
+// 欄の名前（「比較」など）を、FIELDS から取り出す
+function kotoFieldName(key) {
+  for (let j = 0; j < FIELDS.length; j++) {
+    if (FIELDS[j].key == key) return FIELDS[j].name;
+  }
+  return "";
+}
+
+// 今の時刻「10:05」
+function kotoTime() {
+  const t = new Date();
+  return t.getHours() + ":" + String(t.getMinutes()).padStart(2, "0");
+}
+
+// ===== ことのはの窓（ページに1つだけ置く）=====
 const kotoPanel = $(
-  '<div class="koto" id="koto">' +
+  '<div class="koto" id="koto" role="dialog" aria-label="ことのはとの対話">' +
+    '<div class="koto-head" title="ここをつかんで、窓を動かせます">' +
+      '<span class="koto-icon" aria-hidden="true">こ</span>' +
+      '<span class="koto-title">ことのは<small class="koto-field"></small></span>' +
+      '<button class="koto-close" type="button" aria-label="とじる">×</button>' +
+    '</div>' +
     '<div class="koto-log" aria-live="polite"></div>' +
     '<div class="koto-book">' +
-      '<p class="koto-say"><span class="koto-name">ことのは</span>こんにちは。どの本について話しましょうか？</p>' +
+      '<p class="koto-gate-text">どの本について話しましょうか？</p>' +
       '<div class="koto-row">' +
         '<input type="text" id="koto-title" placeholder="本のタイトル">' +
         '<button class="koto-start" type="button">はじめる</button>' +
@@ -31,44 +51,54 @@ const kotoPanel = $(
       '</div>' +
     '</div>' +
     '<div class="koto-answer">' +
-      '<textarea id="koto-answer" placeholder="「声で答える」を押して、声に出して答えてみましょう（書いても大丈夫です）"></textarea>' +
+      '<button class="mic koto-mic" type="button" data-target="koto-answer">声で答える</button>' +
       '<div class="koto-row">' +
-        '<button class="mic koto-mic" type="button" data-target="koto-answer">声で答える</button>' +
+        '<textarea id="koto-answer" rows="1" placeholder="声で答えるか、ここに書く"></textarea>' +
         '<button class="koto-send" type="button">送る</button>' +
       '</div>' +
-    '</div>' +
-    '<div class="koto-foot">' +
-      '<button class="koto-draft" type="button">欄にまとめる</button>' +
-      '<button class="koto-close" type="button">とじる</button>' +
+      '<button class="koto-draft" type="button">ここまでを、まとめてもらう</button>' +
     '</div>' +
   '</div>'
 );
+$("body").append(kotoPanel);
+kotoPanel.hide();
 
 // ===== 各欄の見出しの横に「ことのはと話す」ボタンを足す =====
 $("#write .label-row").each(function () {
   const mic = $(this).find(".mic");
   const field = mic.attr("data-target");
-  mic.wrap('<span class="label-tools"></span>');   // 「ことのはと話す」と「話す」を、右に並べる箱
+  mic.wrap('<span class="label-tools"></span>');   // 「ことのはと話す」と「声で書く」を、右に並べる箱
   mic.before('<button class="koto-btn" type="button" data-field="' + field + '">ことのはと話す</button>');
 });
 
-// ===== 対話を画面に並べる =====
+// ===== 対話を画面に並べる（LINE 風）=====
 function kotoShow() {
   const log = kotoPanel.find(".koto-log");
   log.html("");
   const talk = kotoTalk[kotoField] || [];
   for (let i = 0; i < talk.length; i++) {
     const t = talk[i];
+    const time = '<span class="koto-time">' + (t.time || "") + '</span>';
     if (t.who == "koto") {
-      log.append('<p class="koto-say"><span class="koto-name">ことのは</span>' + esc(t.text) + '</p>');
-    } else {
-      log.append('<p class="koto-me">' + esc(t.text) + '</p>');
+      log.append('<div class="koto-line koto-left"><span class="koto-icon" aria-hidden="true">こ</span>' +
+        '<div><span class="koto-name">ことのは</span><div class="koto-bubbles"><p class="koto-say">' + esc(t.text) + '</p>' + time + '</div></div></div>');
+    } else if (t.who == "me") {
+      log.append('<div class="koto-line koto-right"><div class="koto-bubbles">' + time + '<p class="koto-me">' + esc(t.text) + '</p></div></div>');
+    } else if (t.who == "draft") {
+      // ことのはのまとめ：書き写すためのメモ（えらんでコピーできないようにしてある）
+      log.append('<div class="koto-line koto-left"><span class="koto-icon" aria-hidden="true">こ</span>' +
+        '<div><span class="koto-name">ことのは</span>' +
+        '<div class="koto-memo"><p class="koto-memo-head">ここまでのお話を、まとめてみました</p>' +
+        '<p class="koto-memo-text">' + esc(t.text) + '</p>' +
+        '<p class="koto-memo-tip">この言葉を見ながら、「' + kotoFieldName(kotoField) + '」の欄に、ご自身の手で書き写してみてください。書きながら、自分の言葉に直してかまいません。</p>' +
+        '<div class="koto-row"><button class="koto-goto" type="button">欄に書きにいく</button><button class="koto-more" type="button">もう少し話す</button></div>' +
+        '</div></div></div>');
     }
   }
   if (kotoBusy) {
-    log.append('<p class="koto-say koto-wait"><span class="koto-name">ことのは</span>考えています…</p>');
+    log.append('<div class="koto-line koto-left"><span class="koto-icon" aria-hidden="true">こ</span><p class="koto-say koto-wait">…</p></div>');
   }
-  // 自分が1回でも答えたら「欄にまとめる」を押せる
+  // 自分が1回でも答えたら「まとめてもらう」を押せる
   const answered = talk.some(function (t) { return t.who == "me"; });
   kotoPanel.find(".koto-draft").prop("disabled", !answered || kotoBusy);
   kotoPanel.find(".koto-send").prop("disabled", kotoBusy);
@@ -77,7 +107,9 @@ function kotoShow() {
 
 // ことのはからのお知らせ（エラーなど）。対話の記録には入れない
 function kotoNote(text) {
-  kotoPanel.find(".koto-log").append('<p class="koto-note">' + esc(text) + '</p>');
+  const log = kotoPanel.find(".koto-log");
+  log.append('<p class="koto-note">' + esc(text) + '</p>');
+  log.scrollTop(log.prop("scrollHeight"));
 }
 
 // ===== 係（Netlify）に頼む =====
@@ -86,14 +118,14 @@ async function kotoAsk(mode) {
   for (let j = 0; j < FIELDS.length; j++) {
     notes[FIELDS[j].key] = $("#" + FIELDS[j].key).val();
   }
-  const body = {
-    mode: mode,               // "talk"（対話）か "draft"（下書き）
+  const history = (kotoTalk[kotoField] || []).filter(function (t) { return t.who != "draft"; });   // まとめは送らない
+  return kotoFetch({
+    mode: mode,               // "talk"（対話）か "draft"（まとめ）
     field: kotoField,
     book: { title: $("#title").val(), author: $("#author").val() },
     notes: notes,
-    history: kotoTalk[kotoField] || []
-  };
-  return kotoFetch(body);
+    history: history
+  });
 }
 
 async function kotoFetch(body) {
@@ -116,7 +148,7 @@ function kotoNeedCode(res) {
     kotoCode = "";
     localStorage.removeItem("koto-code");
     kotoPanel.addClass("locked");
-    kotoPanel.find(".koto-gate-text").text(res.code == "bad_code" ? "招待コードがちがうようです。もう一度入れてください。" : "ことのはと話すには、招待コードを入れてください。");
+    kotoPanel.find(".koto-gate .koto-gate-text").text(res.code == "bad_code" ? "招待コードがちがうようです。もう一度入れてください。" : "ことのはと話すには、招待コードを入れてください。");
     return true;
   }
   return false;
@@ -131,12 +163,11 @@ async function kotoTalkNext() {
   kotoBusy = false;
   if (kotoNeedCode(res)) { kotoShow(); return; }
   if (res.text) {
-    kotoTalk[field].push({ who: "koto", text: res.text });
+    kotoTalk[field].push({ who: "koto", text: res.text, time: kotoTime() });
   }
   if (kotoField != field) return;   // 待っているあいだに、別の欄に移っていたら、ここまで
   kotoShow();
   if (res.error) kotoNote(res.error);
-  if (res.text) $("#koto-answer").focus();
 }
 
 // ===== 「ことのはと話す」を押したとき =====
@@ -146,13 +177,15 @@ $("#write").on("click", ".koto-btn", function () {
     kotoClose();
     return;
   }
+  if (rec) rec.stop();
   kotoField = field;
   if (!kotoTalk[field]) kotoTalk[field] = [];
   $("#write .koto-btn").removeClass("on");
   $(this).addClass("on");
 
-  $("#" + field).before(kotoPanel);   // その欄の書くところの、すぐ上に窓を出す
+  kotoPanel.find(".koto-field").text("・" + kotoFieldName(field));
   kotoPanel.show();
+  kotoKeepInside();
   $("#koto-answer").val("");
   kotoShow();
   kotoBegin();
@@ -198,12 +231,7 @@ kotoPanel.on("click", ".koto-enter", async function () {
   if (res.error) { kotoNote(res.error); return; }
   localStorage.setItem("koto-code", code);
   $("#koto-code").val("");
-  kotoPanel.removeClass("locked");
-  if (kotoTalk[kotoField].length == 0) {
-    kotoTalkNext();
-  } else {
-    kotoShow();
-  }
+  kotoBegin();
 });
 kotoPanel.on("keydown", "#koto-code", function (e) {
   if (e.key == "Enter") kotoPanel.find(".koto-enter").click();
@@ -215,15 +243,15 @@ kotoPanel.on("click", ".koto-send", function () {
   if (rec) rec.stop();                // 声を聞いている途中なら、止める
   const text = $("#koto-answer").val().trim();
   if (text == "") {
-    kotoNote("「声で答える」を押して話すか、ここに書いてから「送る」を押してください。");
+    kotoNote("「声で答える」を押して話すか、書いてから「送る」を押してください。");
     return;
   }
-  kotoTalk[kotoField].push({ who: "me", text: text });
+  kotoTalk[kotoField].push({ who: "me", text: text, time: kotoTime() });
   $("#koto-answer").val("");
   kotoTalkNext();
 });
 
-// ===== 「欄にまとめる」：対話から下書きを作る =====
+// ===== 「まとめてもらう」：対話をまとめて見せる（欄には入れない）=====
 kotoPanel.on("click", ".koto-draft", async function () {
   if (kotoBusy) return;
   if (rec) rec.stop();
@@ -233,33 +261,25 @@ kotoPanel.on("click", ".koto-draft", async function () {
   const res = await kotoAsk("draft");
   kotoBusy = false;
   if (kotoNeedCode(res)) { kotoShow(); return; }
+  if (res.text) {
+    kotoTalk[field].push({ who: "draft", text: res.text, time: kotoTime() });
+  }
   if (kotoField != field) return;
   kotoShow();
-  if (res.error) { kotoNote(res.error); return; }
-
-  const box = $('<div class="koto-proposal"><p class="koto-proposal-head">ことのはがまとめた下書き</p><p class="koto-proposal-text"></p>' +
-    '<div class="koto-row"><button class="koto-put" type="button">欄に入れる</button><button class="koto-more" type="button">もう少し話す</button></div></div>');
-  box.find(".koto-proposal-text").text(res.text);
-  box.attr("data-text", res.text);
-  kotoPanel.find(".koto-log").append(box);
-  kotoPanel.find(".koto-log").scrollTop(kotoPanel.find(".koto-log").prop("scrollHeight"));
+  if (res.error) kotoNote(res.error);
 });
 
-// 「欄に入れる」：下書きを欄に足して、窓をとじる
-kotoPanel.on("click", ".koto-put", function () {
-  const draft = $(this).closest(".koto-proposal").attr("data-text");
+// 「欄に書きにいく」：その欄を見えるところに出して、書けるようにする（窓はひらいたまま）
+kotoPanel.on("click", ".koto-goto", function () {
   const box = $("#" + kotoField);
-  const now = box.val();
-  box.val(now == "" ? draft : now + "\n" + draft);   // 書いてあったら、その下に足す
-  const field = kotoField;
-  kotoClose();
-  $("#" + field).focus();
-  $("#reply").html("ことのはとの対話を、欄に入れました。声に出して読み、自分の言葉に整えてみてください。");
+  box[0].scrollIntoView({ block: "center", behavior: "smooth" });
+  box.focus();
+  box.addClass("koto-target");                          // 書く欄を、少しのあいだ光らせる
+  setTimeout(function () { box.removeClass("koto-target"); }, 2000);
 });
 
-// 「もう少し話す」：下書きを消して、対話にもどる
+// 「もう少し話す」
 kotoPanel.on("click", ".koto-more", function () {
-  $(this).closest(".koto-proposal").remove();
   $("#koto-answer").focus();
 });
 
@@ -278,4 +298,50 @@ function kotoReset() {
   kotoTalk = {};
 }
 
-kotoPanel.hide();
+// ===== 窓を、上の帯をつかんで動かす =====
+let kotoDrag = null;   // 動かしているあいだだけ { x, y, left, top } が入る
+
+// この jQuery は、指やマウスの位置を渡してくれないので、もとの出来事（originalEvent）から読む
+kotoPanel.on("pointerdown", ".koto-head", function (event) {
+  const e = event.originalEvent;
+  if ($(e.target).closest("button").length) return;   // ×ボタンを押したときは、動かさない
+  const box = kotoPanel[0].getBoundingClientRect();
+  kotoDrag = { x: e.clientX, y: e.clientY, left: box.left, top: box.top };
+  this.setPointerCapture(e.pointerId);
+  kotoPanel.addClass("dragging");
+});
+kotoPanel.on("pointermove", ".koto-head", function (event) {
+  const e = event.originalEvent;
+  if (!kotoDrag) return;
+  kotoMoveTo(kotoDrag.left + e.clientX - kotoDrag.x, kotoDrag.top + e.clientY - kotoDrag.y);
+});
+kotoPanel.on("pointerup pointercancel", ".koto-head", function () {
+  if (!kotoDrag) return;
+  kotoDrag = null;
+  kotoPanel.removeClass("dragging");
+  const box = kotoPanel[0].getBoundingClientRect();
+  localStorage.setItem("koto-pos", JSON.stringify({ left: box.left, top: box.top }));   // 置いた場所を覚えておく
+});
+
+// 窓を (left, top) に置く。画面の外にはみ出さないようにする
+function kotoMoveTo(left, top) {
+  const w = kotoPanel.outerWidth();
+  const h = kotoPanel.outerHeight();
+  left = Math.min(Math.max(0, left), window.innerWidth - w);
+  top = Math.min(Math.max(0, top), window.innerHeight - h);
+  kotoPanel.css({ left: left + "px", top: top + "px", right: "auto", bottom: "auto" });
+}
+
+// ひらいたとき・画面の大きさが変わったとき：覚えている場所に置く（はみ出していたら、もどす）
+function kotoKeepInside() {
+  const saved = JSON.parse(localStorage.getItem("koto-pos") || "null");
+  if (saved) {
+    kotoMoveTo(saved.left, saved.top);
+  } else {
+    const box = kotoPanel[0].getBoundingClientRect();
+    kotoMoveTo(box.left, box.top);
+  }
+}
+$(window).on("resize", function () {
+  if (kotoPanel.is(":visible")) kotoKeepInside();
+});
