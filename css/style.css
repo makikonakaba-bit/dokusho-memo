@@ -105,7 +105,7 @@ h1 { font-size: 42px; font-weight: 600; letter-spacing: .18em; margin: 0; }
 	grid-template-columns: 1fr 1fr;            /* 2列 */
 	gap: 6px 24px;                             /* 縦のすきま 横のすきま */
 }
-.fields.five .field:last-child { grid-column: 1 / -1; }   /* 5つ目（不易）は、横いっぱい */
+.fields.five { grid-template-columns: 1fr; gap: 0; }   /* 開いた視点の欄を、横いっぱいに1つずつ */
 .fields.one { grid-template-columns: 1fr; }
 
 /* 「1 本の情報」などの、段の見出し */
@@ -843,3 +843,61 @@ h1 { letter-spacing: .12em; }
 /* 本のタイトルのたしかめ（吹き出しの中に「はい」「ちがう」） */
 .koto-confirm p { margin: 0; }
 .koto-confirm .koto-row { margin-top: 10px; }
+
+/* =====================================================
+   ことのはと話す → ５つの視点（押すと開く）→ ハイライト
+   ===================================================== */
+.koto-start-box {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	flex-wrap: wrap;
+	margin: 8px 0 4px;
+	padding: 18px 22px;
+	background: #F4F7FB;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+}
+.koto-open {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 26px 8px 10px;
+	font-family: inherit;
+	font-size: 19px;
+	font-weight: 700;
+	letter-spacing: .08em;
+	color: var(--accent-text);
+	background: var(--accent);
+	border: none;
+	border-radius: 999px;
+	cursor: pointer;
+}
+.koto-open img { width: 40px; height: 40px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: #F7EEDF; }
+.koto-open:hover { opacity: .9; }
+.koto-open.on { background: var(--marker); color: var(--ink); }   /* 話しているあいだ */
+.koto-start-text { flex: 1; min-width: 220px; margin: 0; font-size: 16px; line-height: 1.8; color: var(--ink); }
+
+/* ５つの視点のボタン */
+.lens-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 14px; }
+.lens {
+	min-width: 88px;
+	padding: 8px 20px;
+	font-family: inherit;
+	font-size: 18px;
+	font-weight: 700;
+	letter-spacing: .1em;
+	color: var(--accent);
+	background: var(--paper);
+	border: 2px solid var(--accent);
+	border-radius: 999px;
+	cursor: pointer;
+}
+.lens:hover { background: #EEF2F8; }
+.lens.on { color: var(--ink); background: var(--marker); border-color: var(--marker); }   /* 開いている視点 */
+.field.lens-field { display: none; }
+.field.lens-field.open { display: flex; }
+
+/* ことのはのまとめ：ほかの欄に書くボタン（小さく） */
+.koto-other { margin: 10px 0 0; font-size: 14px; color: var(--ink); }
+.koto-goto-small { margin: 4px 6px 0 0; padding: 2px 12px; font-size: 14px; background: #FFFFFF; color: var(--accent); border: 1px solid var(--accent); }

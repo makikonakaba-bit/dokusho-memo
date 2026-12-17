@@ -62,10 +62,24 @@
 
 
 
-      <!-- ５つの視点（三宅香帆『「話が面白い人」は何をどう読んでいるのか』より）。どれも書かなくてよい -->
-      <h2 class="step"><span class="num">2</span>５つの視点<small>気になった視点を一つ。ひとことでも残せます。「ことのはと話す」を押すと、ことのはが問いかけます</small></h2>
+      <!-- ことのはと話す：本の話をしているうちに、気づきが見えてくる -->
+      <h2 class="step"><span class="num">2</span>ことのはと話す</h2>
+      <div class="koto-start-box">
+        <button class="koto-open" type="button"><img src="img/kotonoha.png" alt="">ことのはと話す</button>
+        <p class="koto-start-text">本の話をしているうちに、気づきが見えてきます。ことのはが、その気づきが５つの視点のどれに近いかを、そっと添えます。</p>
+      </div>
+
+      <!-- ５つの視点（三宅香帆『「話が面白い人」は何をどう読んでいるのか』より）。押した視点の欄だけ開く。どれも書かなくてよい -->
+      <h2 class="step"><span class="num">3</span>５つの視点<small>気づいた視点を押すと、書く欄が開きます。一つだけでも、ひとことでも残せます</small></h2>
+      <div class="lens-chips" role="group" aria-label="５つの視点">
+        <button class="lens" type="button" data-field="compare">比較</button>
+        <button class="lens" type="button" data-field="abstract">抽象</button>
+        <button class="lens" type="button" data-field="discover">発見</button>
+        <button class="lens" type="button" data-field="trend">流行</button>
+        <button class="lens" type="button" data-field="fueki">不易</button>
+      </div>
       <div class="fields five">
-        <div class="field tall">
+        <div class="field tall lens-field" data-field="compare">
           <div class="label-row">
             <label for="compare">比較</label>
             <button class="mic" type="button" data-target="compare">声で書く</button>
@@ -73,7 +87,7 @@
           <p class="ask">何か思い出した作品はありますか？ 比べてみると、何が違いますか？</p>
           <textarea id="compare"></textarea>
         </div>
-        <div class="field tall">
+        <div class="field tall lens-field" data-field="abstract">
           <div class="label-row">
             <label for="abstract">抽象</label>
             <button class="mic" type="button" data-target="abstract">声で書く</button>
@@ -81,7 +95,7 @@
           <p class="ask">はじめと終わりで、何が変わりましたか？</p>
           <textarea id="abstract"></textarea>
         </div>
-        <div class="field tall">
+        <div class="field tall lens-field" data-field="discover">
           <div class="label-row">
             <label for="discover">発見</label>
             <button class="mic" type="button" data-target="discover">声で書く</button>
@@ -89,7 +103,7 @@
           <p class="ask">出てきてもおかしくないのに、描かれていないものはありますか？</p>
           <textarea id="discover"></textarea>
         </div>
-        <div class="field tall">
+        <div class="field tall lens-field" data-field="trend">
           <div class="label-row">
             <label for="trend">流行</label>
             <button class="mic" type="button" data-target="trend">声で書く</button>
@@ -97,7 +111,7 @@
           <p class="ask">同じ時期に話題になったものと、どこか通じるところはありますか？</p>
           <textarea id="trend"></textarea>
         </div>
-        <div class="field tall">
+        <div class="field tall lens-field" data-field="fueki">
           <div class="label-row">
             <label for="fueki">不易</label>
             <button class="mic" type="button" data-target="fueki">声で書く</button>
@@ -107,19 +121,6 @@
         </div>
       </div>
       <p class="source">５つの視点は、三宅香帆『「話が面白い人」は何をどう読んでいるのか』と、TBS CROSS DIG のインタビューを参考にしています</p>
-
-      <!-- 質問 -->
-      <h2 class="step"><span class="num">3</span>質問</h2>
-      <div class="fields one">
-        <div class="field tall">
-          <div class="label-row">
-            <label for="question">質問</label>
-            <button class="mic" type="button" data-target="question">声で書く</button>
-          </div>
-          <p class="ask">読んで残った疑問、誰かと話してみたいこと</p>
-          <textarea id="question"></textarea>
-        </div>
-      </div>
 
       <!-- ハイライト（本だなの表紙の「帯」に出る） -->
       <h2 class="step"><span class="num">4</span>ハイライト<small>本だなの表紙に、帯として出ます</small></h2>
@@ -190,19 +191,58 @@ const FIELDS = [
   { key: "discover", name: "発見" },
   { key: "trend",    name: "流行" },
   { key: "fueki",    name: "不易" },
+  { key: "impress",  name: "ハイライト" }
+];
+
+// 見せる・さがす欄の一覧。「質問」の欄はなくしたが、前のメモに書いた質問は消さずに見せる
+const SHOW_FIELDS = [
+  { key: "compare",  name: "比較" },
+  { key: "abstract", name: "抽象" },
+  { key: "discover", name: "発見" },
+  { key: "trend",    name: "流行" },
+  { key: "fueki",    name: "不易" },
   { key: "question", name: "質問" },
   { key: "impress",  name: "ハイライト" }
 ];
 
 // 前に書いたメモには「抽象」「流行」「不易」がないので、空（""）として扱う
 for (let i = 0; i < records.length; i++) {
-  for (let j = 0; j < FIELDS.length; j++) {
-    const key = FIELDS[j].key;
+  for (let j = 0; j < SHOW_FIELDS.length; j++) {
+    const key = SHOW_FIELDS[j].key;
     if (records[i][key] === undefined || records[i][key] === null) {
       records[i][key] = "";
     }
   }
 }
+
+// ===== ５つの視点のボタン：押した視点の欄だけ開く =====
+// 欄がたくさん並ぶと書きはじめにくいので、ふだんは、ボタンだけを見せる
+function lensOpen(key) {
+  $('.lens-field[data-field="' + key + '"]').addClass("open");
+  $('.lens[data-field="' + key + '"]').addClass("on").attr("aria-pressed", "true");
+}
+function lensClose(key) {
+  $('.lens-field[data-field="' + key + '"]').removeClass("open");
+  $('.lens[data-field="' + key + '"]').removeClass("on").attr("aria-pressed", "false");
+}
+// 書いてある欄は開き、空の欄はとじる（書きとめた・直しはじめたとき）
+function lensSync() {
+  $(".lens-field").each(function () {
+    const key = $(this).attr("data-field");
+    if ($("#" + key).val().trim() != "") lensOpen(key); else lensClose(key);
+  });
+}
+$(document).on("click", ".lens", function () {
+  const key = $(this).attr("data-field");
+  if (!$('.lens-field[data-field="' + key + '"]').hasClass("open")) {
+    lensOpen(key);
+    $("#" + key).focus();
+  } else if ($("#" + key).val().trim() == "") {
+    lensClose(key);               // 何も書いていなければ、もう一度押すと、とじる
+  } else {
+    $("#" + key).focus();         // 書いてあるときは、とじずに、その欄へ
+  }
+});
 
 // 文字を、画面にそのまま出せる形にする（< や & を記号のまま見せる）
 function esc(text) {
@@ -311,8 +351,8 @@ function showList() {
 
     // チャレンジ2：さがす言葉が入っていないメモは、とばす（タイトル・著者・7つの欄ぜんぶから探す）
     let all = r.title + (r.author || "");
-    for (let j = 0; j < FIELDS.length; j++) {
-      all += r[FIELDS[j].key];
+    for (let j = 0; j < SHOW_FIELDS.length; j++) {
+      all += r[SHOW_FIELDS[j].key];
     }
     if (word != "" && !all.includes(word)) {
       continue;
@@ -386,8 +426,8 @@ $("#save").on("click", function () {
       empty = false;
     }
   }
-  if (empty) {
-    $("#reply").html("どれか1つ、書いてください。");
+  if (empty && !(editing !== null && records[editing].question)) {
+    $("#reply").html("５つの視点のどれか1つか、ハイライトを書いてください。");
     return;
   }
 
@@ -403,9 +443,10 @@ $("#save").on("click", function () {
     author: author,
     kind: kind
   };
-  for (let j = 0; j < FIELDS.length; j++) {   // 7つの欄を、荷物に入れる
+  for (let j = 0; j < FIELDS.length; j++) {   // 6つの欄を、荷物に入れる
     record[FIELDS[j].key] = texts[FIELDS[j].key];
   }
+  record.question = editing === null ? "" : (records[editing].question || "");   // 前のメモの質問は、消さずに残す
    if (editing === null) {
     // 新しいメモ → 箱のうしろに足す
     records.push(record);
@@ -429,6 +470,7 @@ $("#save").on("click", function () {
   for (let j = 0; j < FIELDS.length; j++) {
     $("#" + FIELDS[j].key).val("");
   }
+  lensSync();    // 視点の欄を、とじる
   kotoReset();   // ことのはとの対話も、からっぽにもどす
 
   showList();
@@ -458,10 +500,10 @@ function openDetail(i) {
     html += '<span class="kind-tag">' + esc(r.kind) + '</span>';
   }
   html += '</p>';
-  for (let j = 0; j < FIELDS.length; j++) {   // 「書く」画面と同じ順番で、書いてある欄だけ出す
-    const text = r[FIELDS[j].key];
+  for (let j = 0; j < SHOW_FIELDS.length; j++) {   // 「書く」画面と同じ順番で、書いてある欄だけ出す（前のメモの質問も）
+    const text = r[SHOW_FIELDS[j].key];
     if (text != "") {
-      html += '<p class="item"><span class="tag">' + FIELDS[j].name + '</span>' + esc(text) + '</p>';
+      html += '<p class="item"><span class="tag">' + SHOW_FIELDS[j].name + '</span>' + esc(text) + '</p>';
     }
   }
   html += '<p class="date">' + r.day + '</p>';
@@ -524,9 +566,10 @@ $("#detail").on("click", ".edit", function () {
   $("#author").val(r.author || "");
   $('input[name="kind"][value="' + r.kind + '"]').prop("checked", true);
   $("#date").val(r.date);
-  for (let j = 0; j < FIELDS.length; j++) {   // 7つの欄に入れる（前のメモで欄がなければ空）
+  for (let j = 0; j < FIELDS.length; j++) {   // 6つの欄に入れる（前のメモで欄がなければ空）
     $("#" + FIELDS[j].key).val(r[FIELDS[j].key] || "");
   }
+  lensSync();    // 書いてある視点の欄だけ、開く
 
   editing = i;   // 「今は i 番目を直している」と覚えておく
   closeDetail();

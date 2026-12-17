@@ -1,16 +1,17 @@
 // =====================================================
-// ことのは：欄ごとに、声で対話しながら考えを深める
-// ・各欄の「ことのはと話す」を押すと、ことのはの窓（ポップアップ）がひらく。窓は上の帯をつかんで動かせる
+// ことのは：本の話をしながら、気づきを深める（声で答える）
+// ・「ことのはと話す」を押すと、ことのはの窓（ポップアップ）がひらく。窓は上の帯をつかんで動かせる
+// ・先に欄を選ばない。本の話をしているうちに気づきが出てきたら、ことのはが
+//   「『不易』の気づきかもしれません」のように、５つの視点の名前をそっと添える
 // ・対話は LINE のように：ことのはは左、自分は右。答えは「声で答える」で声に出す
-// ・「まとめる」を押すと、ことのはが対話をまとめて見せる。欄には入れない
+// ・「まとめる」を押すと、ことのはが対話をまとめ、どの視点の欄に書くとよさそうかを添える。欄には入れない
 //   → まとめを見ながら、自分の手で欄に書き写す（転記する）ことで、言葉を自分のものにする
 // ・ことのはの頼み方は、Netlify の係（netlify/edge-functions/kotonoha.js）の中にある
 // =====================================================
 
 const KOTO_URL = "/api/kotonoha";
 let kotoCode = localStorage.getItem("koto-code") || "";   // 招待コード（一度入れたら、引き出しに覚えておく）
-let kotoTalk = {};      // 欄ごとの対話 { compare: [{ who: "koto", text: "…", time: "10:05" }, …], … }
-let kotoField = null;   // いま対話している欄（していないときは null）
+let kotoTalk = [];      // この本についての対話 [{ who: "koto"|"me"|"draft", text: "…", time: "10:05", field }]
 let kotoBusy = false;   // ことのはが考えているあいだは true
 let kotoBook = [];      // 本のタイトルを聞くあいだのやりとり [{ who: "me"|"koto", text, guess }]（タイトルが決まったら、からっぽ）
 const KOTO_ICON = '<span class="koto-icon" aria-hidden="true"><img src="img/kotonoha.png" alt=""></span>';   // ことのはの顔（葉っぱ）
@@ -59,19 +60,23 @@ const kotoPanel = $(
 $("body").append(kotoPanel);
 kotoPanel.hide();
 
-// ===== 各欄の見出しの横に「ことのはと話す」ボタンを足す =====
-$("#write .label-row").each(function () {
-  const mic = $(this).find(".mic");
-  const field = mic.attr("data-target");
-  mic.wrap('<span class="label-tools"></span>');   // 「ことのはと話す」と「声で書く」を、右に並べる箱
-  mic.before('<button class="koto-btn" type="button" data-field="' + field + '">ことのはと話す</button>');
-});
+// まとめの下に出す「書きにいく」ボタン（すすめる欄を先頭に、ほかの欄は小さく）
+function kotoGotoButtons(field) {
+  let html = '<div class="koto-row"><button class="koto-goto" type="button" data-field="' + field + '">「' + kotoFieldName(field) + '」の欄に書きにいく</button>' +
+             '<button class="koto-more" type="button">もう少し話す</button></div>';
+  html += '<p class="koto-other">ほかの欄に書く：';
+  for (let j = 0; j < FIELDS.length; j++) {
+    if (FIELDS[j].key == field) continue;
+    html += '<button class="koto-goto koto-goto-small" type="button" data-field="' + FIELDS[j].key + '">' + FIELDS[j].name + '</button>';
+  }
+  return html + '</p>';
+}
 
 // ===== 対話を画面に並べる（LINE 風）=====
 function kotoShow() {
   const log = kotoPanel.find(".koto-log");
   log.html("");
-  const talk = kotoTalk[kotoField] || [];
+  const talk = kotoTalk;
   if (kotoPanel.hasClass("needbook")) {   // 本のタイトルがまだのときは、ことのはが吹き出しでたずねる
     log.append('<div class="koto-line koto-left">' + KOTO_ICON +
       '<div><span class="koto-name">ことのは</span><div class="koto-bubbles"><p class="koto-say koto-askbook">ことのはです。どの本について、お話ししましょうか。本のタイトルを、「声で答える」を押して話すか、書いて「送る」を押してください。</p></div></div></div>');
@@ -98,12 +103,16 @@ function kotoShow() {
       log.append('<div class="koto-line koto-right"><div class="koto-bubbles">' + time + '<p class="koto-me">' + esc(t.text) + '</p></div></div>');
     } else if (t.who == "draft") {
       // ことのはのまとめ：書き写すためのメモ（えらんでコピーできないようにしてある）
+      const name = kotoFieldName(t.field);
+      const tip = t.field == "impress"
+        ? "この本を思い出す手がかりになりそうです。この言葉を見ながら、「ハイライト」の欄に、ご自身の手で書き写してみてください。"
+        : "「" + name + "」の気づきかもしれません。この言葉を見ながら、その欄に、ご自身の手で書き写してみてください。";
       log.append('<div class="koto-line koto-left">' + KOTO_ICON +
         '<div><span class="koto-name">ことのは</span>' +
         '<div class="koto-memo"><p class="koto-memo-head">ここまでのお話を、まとめてみました</p>' +
         '<p class="koto-memo-text">' + esc(t.text) + '</p>' +
-        '<p class="koto-memo-tip">この言葉を見ながら、「' + kotoFieldName(kotoField) + '」の欄に、ご自身の手で書き写してみてください。書きながら、自分の言葉に直してかまいません。</p>' +
-        '<div class="koto-row"><button class="koto-goto" type="button">欄に書きにいく</button><button class="koto-more" type="button">もう少し話す</button></div>' +
+        '<p class="koto-memo-tip">' + tip + '書きながら、自分の言葉に直してかまいません。</p>' +
+        kotoGotoButtons(t.field) +
         '</div></div></div>');
     }
   }
@@ -130,10 +139,9 @@ async function kotoAsk(mode) {
   for (let j = 0; j < FIELDS.length; j++) {
     notes[FIELDS[j].key] = $("#" + FIELDS[j].key).val();
   }
-  const history = (kotoTalk[kotoField] || []).filter(function (t) { return t.who != "draft"; });   // まとめは送らない
+  const history = kotoTalk.filter(function (t) { return t.who != "draft"; });   // まとめは送らない
   return kotoFetch({
     mode: mode,               // "talk"（対話）か "draft"（まとめ）
-    field: kotoField,
     book: { title: $("#title").val(), author: $("#author").val() },
     notes: notes,
     history: history
@@ -170,32 +178,27 @@ function kotoNeedCode(res) {
 async function kotoTalkNext() {
   kotoBusy = true;
   kotoShow();
-  const field = kotoField;
+  const talk = kotoTalk;
   const res = await kotoAsk("talk");
   kotoBusy = false;
   if (kotoNeedCode(res)) { kotoShow(); return; }
+  if (talk != kotoTalk) return;     // 待っているあいだに、新しいメモに移っていたら、ここまで
   if (res.text) {
-    kotoTalk[field].push({ who: "koto", text: res.text, time: kotoTime() });
+    kotoTalk.push({ who: "koto", text: res.text, time: kotoTime() });
   }
-  if (kotoField != field) return;   // 待っているあいだに、別の欄に移っていたら、ここまで
   kotoShow();
   if (res.error) kotoNote(res.error);
 }
 
 // ===== 「ことのはと話す」を押したとき =====
-$("#write").on("click", ".koto-btn", function () {
-  const field = $(this).attr("data-field");
-  if (kotoField == field && kotoPanel.is(":visible")) {   // もう一度押したら、とじる
+$("#write").on("click", ".koto-open", function () {
+  if (kotoPanel.is(":visible")) {   // もう一度押したら、とじる
     kotoClose();
     return;
   }
   micStop();
-  kotoField = field;
-  if (!kotoTalk[field]) kotoTalk[field] = [];
-  $("#write .koto-btn").removeClass("on");
-  $(this).addClass("on");
-
-  kotoPanel.find(".koto-field").text("・" + kotoFieldName(field));
+  $("#write .koto-open").addClass("on");
+  kotoPanel.find(".koto-field").text($("#title").val().trim() ? "・『" + $("#title").val().trim() + "』" : "");
   kotoPanel.show();
   kotoKeepInside();
   $("#koto-answer").val("");
@@ -221,10 +224,11 @@ function kotoBegin() {
   }
   kotoPanel.removeClass("needbook");
   kotoBook = [];
+  kotoPanel.find(".koto-field").text("・『" + $("#title").val().trim() + "』");
   kotoShow();                         // 本を聞いたやりとりを、けす
   $("#koto-answer").attr("placeholder", "声で答えるか、ここに書く");
-  if (kotoTalk[kotoField].length == 0) {
-    kotoTalkNext();                   // はじめての欄なら、ことのはから問いかける
+  if (kotoTalk.length == 0) {
+    kotoTalkNext();                   // はじめてなら、ことのはから問いかける
   }
 }
 
@@ -260,31 +264,34 @@ kotoPanel.on("click", ".koto-send", function () {
     kotoAskTitle(text);
     return;
   }
-  kotoTalk[kotoField].push({ who: "me", text: text, time: kotoTime() });
+  kotoTalk.push({ who: "me", text: text, time: kotoTime() });
   kotoTalkNext();
 });
 
-// ===== 「まとめてもらう」：対話をまとめて見せる（欄には入れない）=====
+// ===== 「まとめてもらう」：対話をまとめ、どの視点の欄に書くとよさそうかを添えて見せる（欄には入れない）=====
 kotoPanel.on("click", ".koto-draft", async function () {
   if (kotoBusy) return;
   micStop();
   kotoBusy = true;
   kotoShow();
-  const field = kotoField;
+  const talk = kotoTalk;
   const res = await kotoAsk("draft");
   kotoBusy = false;
   if (kotoNeedCode(res)) { kotoShow(); return; }
+  if (talk != kotoTalk) return;
   if (res.text) {
-    kotoTalk[field].push({ who: "draft", text: res.text, time: kotoTime() });
+    const field = kotoFieldName(res.field) ? res.field : "impress";   // 視点が分からなければ、ハイライトへ
+    kotoTalk.push({ who: "draft", text: res.text, field: field, time: kotoTime() });
   }
-  if (kotoField != field) return;
   kotoShow();
   if (res.error) kotoNote(res.error);
 });
 
-// 「欄に書きにいく」：その欄を見えるところに出して、書けるようにする（窓はひらいたまま）
-kotoPanel.on("click", ".koto-goto", function () {
-  const box = $("#" + kotoField);
+// 「〇〇の欄に書きにいく」：その欄を開いて見えるところに出し、書けるようにする（窓はひらいたまま）
+kotoPanel.on("click", ".koto-goto[data-field]", function () {
+  const field = $(this).attr("data-field");
+  lensOpen(field);
+  const box = $("#" + field);
   box[0].scrollIntoView({ block: "center", behavior: "smooth" });
   box.focus();
   box.addClass("koto-target");                          // 書く欄を、少しのあいだ光らせる
@@ -300,15 +307,14 @@ kotoPanel.on("click", ".koto-more", function () {
 function kotoClose() {
   micStop();
   kotoPanel.hide();
-  $("#write .koto-btn").removeClass("on");
-  kotoField = null;
+  $("#write .koto-open").removeClass("on");
 }
 kotoPanel.on("click", ".koto-close", kotoClose);
 
 // 新しいメモを書きはじめるとき（書きとめた・直しはじめた）は、対話をからっぽにもどす
 function kotoReset() {
   kotoClose();
-  kotoTalk = {};
+  kotoTalk = [];
   kotoBook = [];
 }
 
