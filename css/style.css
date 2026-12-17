@@ -1209,47 +1209,31 @@ h1 { letter-spacing: .12em; }
 	.yoin.show.leave { opacity: 0; }
 }
 
-/* ===== 話す前の、ひと呼吸（イノチAI と同じ：夜の色の幕に、呼吸の風景）===== */
-.koto-breath {
-  position: fixed; inset: 0; z-index: 2000;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: rgba(14, 22, 42, .97); cursor: pointer; padding: 24px;
+/* ===== 話す前の、ひと呼吸（窓の中で。ことばはなし）===== */
+.koto.breathing .koto-gate,
+.koto.breathing .koto-answer { display: none !important; }
+.koto.breathing .koto-log { display: flex; }
+.koto-breath { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 240px; cursor: pointer; }
+.koto-breath-leaf {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  animation: koto-breath 11s ease-in-out both;
 }
-.koto-breath-ring {                   /* 大きな円（ことのはが滑る道） */
-  --size: min(64vmin, 300px);
-  position: relative; width: var(--size); height: var(--size);
-  border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .28);
-  margin-bottom: 44px;
+.koto-breath-leaf::before {          /* 葉っぱのまわりの、やわらかい光 */
+  content: ""; position: absolute; width: 180px; height: 180px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 170, .7) 0%, rgba(255, 236, 170, .25) 40%, rgba(255, 236, 170, 0) 70%);
 }
-.koto-breath-glow {                   /* 円の中の光：吐く → とまる → 吸う */
-  position: absolute; inset: 12%; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 224, 140, .42) 0%, rgba(255, 224, 140, .12) 45%, rgba(255, 224, 140, 0) 70%);
-  animation: koto-exhale 9s ease-in-out .6s both;
+.koto-breath-leaf .koto-icon { position: relative; width: 72px; height: 72px; }
+/* ふわっと出る → 少し大きく（吸う 約3.5秒）→ ゆっくり小さく（吐く 約5秒）→ そっと消える（約2秒） */
+@keyframes koto-breath {
+  0%   { transform: scale(.92); opacity: 0; }
+  8%   { transform: scale(.92); opacity: 1; }
+  38%  { transform: scale(1.22); opacity: 1; }
+  80%  { transform: scale(.86); opacity: 1; }
+  100% { transform: scale(.78); opacity: 0; }
 }
-.koto-breath-orbit {                  /* 円の上を、ひとまわり */
-  position: absolute; inset: 0;
-  animation: koto-orbit 9s cubic-bezier(.45, 0, .55, 1) .6s both;
-}
-.koto-breath-leaf {                   /* ことのは：円のてっぺんから出発。まわっても、まっすぐ前を向く */
-  position: absolute; left: 50%; top: 0; margin: -28px 0 0 -28px;
-  animation: koto-orbit-back 9s cubic-bezier(.45, 0, .55, 1) .6s both;
-}
-.koto-breath-leaf .koto-icon { width: 56px; height: 56px; box-shadow: 0 0 22px rgba(255, 228, 150, .55); }
-.koto-breath-msg {
-  margin: 0; text-align: center; color: rgba(255, 255, 255, .84);
-  font-family: "Zen Old Mincho", serif; font-size: 20px; line-height: 2; letter-spacing: .08em;
-}
-@keyframes koto-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-@keyframes koto-orbit-back { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
-@keyframes koto-exhale {
-  0%, 100% { transform: scale(1.15); opacity: .95; }
-  30% { transform: scale(.78); opacity: .45; }
-  50% { transform: scale(.78); opacity: .48; }
-  80% { transform: scale(1.15); opacity: .95; }
-}
-@media (max-width: 600px) {
-  .koto-breath-msg { font-size: 18px; }
+@keyframes koto-breath-still {
+  0% { opacity: 0; } 10%, 80% { opacity: 1; } 100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .koto-breath-orbit, .koto-breath-leaf, .koto-breath-glow { animation: none; }
+  .koto-breath-leaf { animation-name: koto-breath-still; }
 }
