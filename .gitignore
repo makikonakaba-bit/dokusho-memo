@@ -1,2 +1,8 @@
 # Local Netlify folder
 .netlify
+
+# 道具（npm install で入る）
+node_modules
+
+# 公開用に写したフォルダー（node build.mjs でつくる）
+public

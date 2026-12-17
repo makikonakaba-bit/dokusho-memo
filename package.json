@@ -1,0 +1,9 @@
+{
+  "name": "dokusho-memo-kotonoha",
+  "private": true,
+  "type": "module",
+  "description": "読書メモ（ことのはと対話する版）。Netlify の係が Claude に取りつぐ",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0"
+  }
+}

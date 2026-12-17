@@ -528,3 +528,114 @@ h1 { font-size: 34px; letter-spacing: .1em; }
 	.sheet { padding: 0 18px 18px; }
 	.sheet-band { margin: 0 -18px 16px; }
 }
+
+/* =====================================================
+   ことのは：欄ごとの対話の窓
+   ===================================================== */
+.label-tools { display: flex; gap: 6px; align-items: center; }
+
+/* 「ことのはと話す」：青インクでぬったボタン */
+.koto-btn {
+	background: var(--accent);
+	border: 1px solid var(--accent);
+	border-radius: 999px;
+	padding: 0 14px;
+	font-family: inherit;
+	font-size: 14px;
+	color: var(--accent-text);
+	cursor: pointer;
+}
+.koto-btn:hover { opacity: .88; }
+.koto-btn.on { background: var(--marker); border-color: var(--marker); color: var(--ink); }   /* 対話中の欄 */
+
+/* 窓：便せんのような、うすい青の紙 */
+.koto {
+	margin: 4px 0 10px;
+	padding: 14px 16px 10px;
+	background: #F3F6FB;
+	border: 1px solid #CBD6E6;
+	border-left: 4px solid var(--accent);
+	border-radius: 4px;
+}
+.koto-log { max-height: 340px; overflow-y: auto; }
+
+/* ことのはの言葉（左）と、自分の言葉（右） */
+.koto-say, .koto-me, .koto-note { margin: 0 0 10px; font-size: 16px; line-height: 1.8; white-space: pre-wrap; }
+.koto-say { padding-right: 12%; }
+.koto-name {
+	display: block;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .15em;
+	color: var(--accent);
+}
+.koto-wait { color: var(--soft); }
+.koto-me {
+	margin-left: 12%;
+	padding: 6px 12px;
+	background: var(--paper);
+	border: 1px solid var(--line);
+	border-radius: 10px 10px 2px 10px;
+}
+.koto-note { font-size: 14px; color: #A0522D; }
+
+/* 答える欄とボタン */
+.koto-answer { margin-top: 6px; }
+.form .koto textarea { height: 72px; }
+.koto-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.koto-mic { flex: 1; padding: 8px 14px; font-size: 16px; font-weight: 600; letter-spacing: .1em; background: var(--accent); color: var(--accent-text); }   /* 声で答えるのが中心なので、大きく、ぬりつぶす */
+.koto-mic.on { background: var(--marker); border-color: var(--marker); color: var(--ink); }   /* 聞いているあいだは、黄色に */
+.koto-send { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+.koto-mic.on { animation: koto-listen 1.2s ease-in-out infinite; }   /* 聞いているあいだ、ゆっくり光る */
+@keyframes koto-listen { 50% { box-shadow: 0 0 0 6px rgba(52, 80, 127, .18); } }
+.koto-send, .koto-enter, .koto-put {
+	background: var(--accent);
+	border: none;
+	border-radius: 999px;
+	padding: 8px 22px;
+	font-family: inherit;
+	font-size: 15px;
+	color: var(--accent-text);
+	cursor: pointer;
+}
+.koto-send:disabled, .koto-draft:disabled { opacity: .45; cursor: default; }
+
+.koto-foot { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #CBD6E6; }
+.koto-draft, .koto-close, .koto-more {
+	background: transparent;
+	border: 1px solid var(--accent);
+	border-radius: 999px;
+	padding: 2px 16px;
+	font-family: inherit;
+	font-size: 14px;
+	color: var(--accent);
+	cursor: pointer;
+}
+.koto-close { border-color: transparent; color: var(--soft); }
+
+/* 招待コード：入れるまでは、答える欄と下のボタンをかくす */
+.koto-gate { display: none; }
+.koto.locked .koto-gate { display: block; }
+.koto.locked .koto-answer, .koto.locked .koto-foot .koto-draft { display: none; }
+.koto-gate-text { margin: 0; font-size: 15px; }
+.koto-gate input { flex: 1; min-width: 160px; padding: 6px 10px; font-family: inherit; font-size: 16px; border: 1px solid var(--line); border-radius: 4px; }
+
+/* ことのはがまとめた下書き：黄色い付箋 */
+.koto-proposal {
+	margin: 4px 0 10px;
+	padding: 10px 14px;
+	background: #FFF6C9;
+	border-radius: 2px;
+	box-shadow: 0 6px 12px -8px rgba(80, 60, 0, .35);
+}
+.koto-proposal-head { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .15em; color: var(--accent); }
+.koto-proposal-text { margin: 4px 0 0; font-size: 16px; line-height: 1.8; white-space: pre-wrap; }
+
+@media (max-width: 820px) {
+	.label-row { flex-wrap: wrap; gap: 4px; }
+	.koto-say { padding-right: 0; }
+	.row { flex-direction: column; gap: 0; }   /* 本の情報を、縦に並べる */
+	.field.when { width: auto; }
+	.field.kind { padding-bottom: 14px; }
+	.koto-me { margin-left: 8%; }
+}

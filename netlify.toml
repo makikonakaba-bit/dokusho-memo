@@ -1,0 +1,7 @@
+# Netlify の設定（kotonoha ブランチ：ことのはと対話する版）
+# 載せるのは public フォルダー（node build.mjs で、index.html・css・js だけを写してつくる）
+# Netlify の中の係（ことのは）は netlify/edge-functions に置く
+[build]
+  command = "node build.mjs"
+  publish = "public"
+  edge_functions = "netlify/edge-functions"

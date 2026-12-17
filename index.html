@@ -429,6 +429,7 @@ $("#save").on("click", function () {
   for (let j = 0; j < FIELDS.length; j++) {
     $("#" + FIELDS[j].key).val("");
   }
+  kotoReset();   // ことのはとの対話も、からっぽにもどす
 
   showList();
 });
@@ -529,6 +530,7 @@ $("#detail").on("click", ".edit", function () {
 
   editing = i;   // 「今は i 番目を直している」と覚えておく
   closeDetail();
+  kotoReset();   // ことのはとの対話を、からっぽにもどす
 
   $('.tab[data-panel="write"]').click();   // 「書く」タブを押したことにする
   $("#reply").html("「" + r.title + "」のメモを直しています。");
@@ -633,7 +635,8 @@ const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 let rec = null;   // 今聞いている道具（聞いていないときは null ＝ からっぽ）
 
-$(".mic").on("click", function () {
+// あとから作ったボタン（ことのはの「声で答える」）でも動くように、document に見はってもらう
+$(document).on("click", ".mic", function () {
   const btn = $(this);
   const target = btn.attr("data-target");   // どの欄に入れるか（compare / abstract / discover など）
 
@@ -664,10 +667,11 @@ $(".mic").on("click", function () {
 
   rec.onend = function () {                 // 止まったら
     btn.removeClass("on");
-    btn.text("話す");                       // ボタンの文字をもどす
+    btn.text(label);                        // ボタンの文字をもどす（「話す」「声で答える」）
     rec = null;                             // からっぽにもどす
   };
 
+  const label = btn.text();                 // もとの文字を覚えておく
   btn.addClass("on");
   btn.text("止める");                       // 聞いているあいだは「止める」にする
   rec.start();                              // 聞きはじめる
@@ -680,6 +684,9 @@ $("#search").on("input", function () {
   showList();
 });
 </script>
+
+<!-- ことのは：欄ごとに、声で対話しながら考えを深める -->
+<script src="js/kotonoha.js"></script>
 
 </body>
 </html>
