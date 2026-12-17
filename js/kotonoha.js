@@ -34,6 +34,7 @@ const kotoPanel = $(
     '<div class="koto-head" title="ここをつかんで、窓を動かせます">' +
       KOTO_ICON +
       '<span class="koto-title">ことのは<small class="koto-field"></small></span>' +
+      '<button class="koto-size" type="button">大きく</button>' +
       '<button class="koto-close" type="button" aria-label="とじる">×</button>' +
     '</div>' +
     '<div class="koto-log" aria-live="polite"></div>' +
@@ -238,6 +239,7 @@ kotoPanel.on("click", ".koto-send", function () {
     return;
   }
   $("#koto-answer").val("");
+  kotoGrow();
   if (kotoPanel.hasClass("needbook")) {   // 本のタイトルの答え：上の「本のタイトル」欄に入れて、対話をはじめる
     $("#title").val(text.replace(/[。、「」『』]/g, ""));
     kotoBegin();
@@ -362,3 +364,26 @@ function kotoToast(text) {
   clearTimeout(kotoToastTimer);
   kotoToastTimer = setTimeout(function () { kotoToastBox.fadeOut(300); }, 2600);
 }
+
+// ===== 「大きく」「小さく」：話の全体が見えるように、窓の大きさを切りかえる（覚えておく）=====
+function kotoSetBig(big) {
+  kotoPanel.toggleClass("big", big);
+  kotoPanel.find(".koto-size").text(big ? "小さく" : "大きく");
+  localStorage.setItem("koto-big", big ? "1" : "");
+  if (kotoPanel.is(":visible")) kotoKeepInside();
+  const log = kotoPanel.find(".koto-log");
+  log.scrollTop(log.prop("scrollHeight"));
+}
+kotoSetBig(localStorage.getItem("koto-big") == "1");
+kotoPanel.on("click", ".koto-size", function () {
+  kotoSetBig(!kotoPanel.hasClass("big"));
+});
+
+// ===== 答える欄：話した（書いた）長さに合わせて、高くする =====
+function kotoGrow() {
+  const box = document.getElementById("koto-answer");
+  box.style.height = "44px";
+  box.style.height = Math.min(box.scrollHeight, 190) + "px";
+  box.scrollTop = box.scrollHeight;   // いちばん新しい言葉が見えるように
+}
+kotoPanel.on("input", "#koto-answer", kotoGrow);

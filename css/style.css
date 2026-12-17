@@ -621,7 +621,7 @@ h1 { font-size: 34px; letter-spacing: .1em; }
 .koto-time { flex: none; font-size: 10px; color: #6B7A90; }
 .koto-say, .koto-me {
 	margin: 0;
-	max-width: 340px;
+	max-width: var(--bubble, 340px);
 	padding: 10px 14px;
 	font-size: 15px;
 	line-height: 1.7;
@@ -635,7 +635,7 @@ h1 { font-size: 34px; letter-spacing: .1em; }
 
 /* ことのはのまとめ：書き写すためのメモ（えらんでコピーはできない） */
 .koto-memo {
-	max-width: 360px;
+	max-width: calc(var(--bubble, 340px) + 20px);
 	padding: 10px 12px;
 	background: #FFF6C9;
 	border-radius: 4px 16px 16px 16px;
@@ -668,7 +668,9 @@ h1 { font-size: 34px; letter-spacing: .1em; }
 #koto-answer {
 	flex: 1;
 	min-width: 0;
-	height: 44px;
+	height: 44px;                 /* 話すほど、高くなる（いちばん高くて 6 行ほど） */
+	max-height: 190px;
+	overflow-y: auto;
 	resize: none;
 	box-sizing: border-box;
 	padding: 10px 14px;
@@ -678,7 +680,7 @@ h1 { font-size: 34px; letter-spacing: .1em; }
 	color: var(--ink);
 	background: #F2F4F8;
 	border: none;
-	border-radius: 22px;
+	border-radius: 18px;
 	outline: none;
 }
 .koto-send, .koto-enter, .koto-start {
@@ -814,3 +816,26 @@ h1, .step { font-family: "Klee One", "BIZ UDPGothic", sans-serif; font-weight: 6
 
 /* 不易の読みがな */
 label .ruby { font-size: 13px; font-weight: 400; letter-spacing: 0; }
+
+/* 「大きく」：話の全体が見えるように、窓を画面いっぱい近くまで広げる */
+.koto-size {
+	background: transparent;
+	border: 1px solid rgba(255, 255, 255, .6);
+	border-radius: 999px;
+	padding: 4px 12px;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--accent-text);
+	cursor: pointer;
+}
+.koto-size:hover { background: rgba(255, 255, 255, .15); }
+.koto.big {
+	width: min(900px, calc(100vw - 32px));
+	height: calc(100vh - 32px);
+	--bubble: 620px;
+}
+.koto.big .koto-log { padding: 20px 28px 8px; }
+@media (max-width: 820px) {
+	.koto-size { display: none; }   /* スマホでは、もともと画面いっぱい */
+}

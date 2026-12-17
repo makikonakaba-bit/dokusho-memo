@@ -681,6 +681,7 @@ function micListen(btn, target, label) {
     }
     text = text.replaceAll(" ", "");        // 半角スペースを消す
     $("#" + target).val(before + text);     // 「前の文字 ＋ 聞きとった文ぜんぶ」で置きかえる
+    $("#" + target).trigger("input");       // 欄の高さを合わせる（ことのはの答える欄）
   };
 
   rec.onerror = function (e) {              // マイクが使えないときは、聞きなおさない
