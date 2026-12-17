@@ -36,6 +36,7 @@
   <!-- タブ「書く」の中身（now がついている画面だけが見える） -->
   <section class="panel now" id="write">
     <div class="form">
+      <h2 class="step"><span class="num">1</span>本の情報</h2>
       <div class="row">
         <div class="field grow">
           <label for="title">本のタイトル</label>
@@ -61,40 +62,78 @@
 
 
 
-      <!-- 4つの書く欄（2×2に並べる） -->
-      <div class="fields">
-      <div class="field tall">
-        <div class="label-row">
-          <label for="impress">ハイライト</label>
-          <button class="mic" type="button" data-target="impress">話す</button>
+      <!-- ５つの視点（三宅香帆『「話が面白い人」は何をどう読んでいるのか』より）。どれも書かなくてよい -->
+      <h2 class="step"><span class="num">2</span>５つの視点<small>気になった視点だけ書けば大丈夫です</small></h2>
+      <div class="fields five">
+        <div class="field tall">
+          <div class="label-row">
+            <label for="compare">比較</label>
+            <button class="mic" type="button" data-target="compare">話す</button>
+          </div>
+          <p class="ask">ほかの本や作品と比べると、何が似ていて、何が違う？</p>
+          <textarea id="compare"></textarea>
         </div>
-        <textarea id="impress" placeholder="心に残った一文や場面"></textarea>
+        <div class="field tall">
+          <div class="label-row">
+            <label for="abstract">抽象</label>
+            <button class="mic" type="button" data-target="abstract">話す</button>
+          </div>
+          <p class="ask">この本は、ひとことで言うと何についての本？</p>
+          <textarea id="abstract"></textarea>
+        </div>
+        <div class="field tall">
+          <div class="label-row">
+            <label for="discover">発見</label>
+            <button class="mic" type="button" data-target="discover">話す</button>
+          </div>
+          <p class="ask">はっきり書かれていないけれど、何が見えてきた？</p>
+          <textarea id="discover"></textarea>
+        </div>
+        <div class="field tall">
+          <div class="label-row">
+            <label for="trend">流行</label>
+            <button class="mic" type="button" data-target="trend">話す</button>
+          </div>
+          <p class="ask">同じ時代のほかの作品にも、どんな関心や価値観が表れている？</p>
+          <textarea id="trend"></textarea>
+        </div>
+        <div class="field tall">
+          <div class="label-row">
+            <label for="fueki">不易</label>
+            <button class="mic" type="button" data-target="fueki">話す</button>
+          </div>
+          <p class="ask">時代が変わっても、どんな人間の悩みや願いがここにある？</p>
+          <textarea id="fueki"></textarea>
+        </div>
+      </div>
+      <p class="source">５つの視点は、三宅香帆『「話が面白い人」は何をどう読んでいるのか』より</p>
+
+      <!-- 質問 -->
+      <h2 class="step"><span class="num">3</span>質問</h2>
+      <div class="fields one">
+        <div class="field tall">
+          <div class="label-row">
+            <label for="question">質問</label>
+            <button class="mic" type="button" data-target="question">話す</button>
+          </div>
+          <p class="ask">読んで残った疑問、誰かと話してみたいこと</p>
+          <textarea id="question"></textarea>
+        </div>
       </div>
 
-      <div class="field tall">
-        <div class="label-row">
-          <label for="discover">発見</label>
-          <button class="mic" type="button" data-target="discover">話す</button>
+      <!-- ハイライト（本だなの表紙の「帯」に出る） -->
+      <h2 class="step"><span class="num">4</span>ハイライト<small>本だなの表紙に、帯として出ます</small></h2>
+      <div class="highlight">
+        <div class="field tall">
+          <div class="label-row">
+            <label for="impress">ハイライト</label>
+            <button class="mic" type="button" data-target="impress">話す</button>
+          </div>
+          <p class="ask">この本を思い出すために、ひとつ残すなら？</p>
+          <textarea id="impress" placeholder="心に残った一文や場面、自分の言葉など、あとで思い出す手がかりを"></textarea>
         </div>
-        <textarea id="discover" placeholder="書かれていないことに、気づいたこと"></textarea>
       </div>
 
-      <div class="field tall">
-        <div class="label-row">
-          <label for="compare">比較</label>
-          <button class="mic" type="button" data-target="compare">話す</button>
-        </div>
-        <textarea id="compare" placeholder="ほかの本や作品と、くらべてみると"></textarea>
-      </div>
-
-      <div class="field tall">
-        <div class="label-row">
-          <label for="question">質問</label>
-          <button class="mic" type="button" data-target="question">話す</button>
-        </div>
-        <textarea id="question" placeholder="疑問に思ったこと、だれかに聞いてみたいこと"></textarea>
-      </div>
-      </div><!-- 4つの書く欄（ここまで） -->
 
       <button class="btn" id="save" type="button">書きとめる</button>
       <p id="reply"></p>
@@ -117,12 +156,17 @@
       </div>
     </div>
 
-    <!-- メモのカードを並べるところ -->
+    <!-- 本だな：月ごとの棚に、メモを本の表紙として並べる -->
     <div id="list"></div>
 
 
     <button class="link" id="clear" type="button">全部消す</button>
   </section>
+</div>
+
+<!-- 表紙を押すと出る、ひらいたメモ（ふだんはかくれている） -->
+<div class="detail" id="detail">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="メモ"></div>
 </div>
 
 <!-- jQuery（授業と同じファイル） -->
@@ -137,6 +181,41 @@ let records = [];
 const saved = localStorage.getItem("dokusho");
 if (saved) {
   records = JSON.parse(saved);   // 文字（JSON）を、箱（配列）にもどす
+}
+
+// 書く欄の一覧（「書く」画面と同じ順番）。key は荷物の中の名前、name は見出し
+const FIELDS = [
+  { key: "compare",  name: "比較" },
+  { key: "abstract", name: "抽象" },
+  { key: "discover", name: "発見" },
+  { key: "trend",    name: "流行" },
+  { key: "fueki",    name: "不易" },
+  { key: "question", name: "質問" },
+  { key: "impress",  name: "ハイライト" }
+];
+
+// 前に書いたメモには「抽象」「流行」「不易」がないので、空（""）として扱う
+for (let i = 0; i < records.length; i++) {
+  for (let j = 0; j < FIELDS.length; j++) {
+    const key = FIELDS[j].key;
+    if (records[i][key] === undefined || records[i][key] === null) {
+      records[i][key] = "";
+    }
+  }
+}
+
+// 文字を、画面にそのまま出せる形にする（< や & を記号のまま見せる）
+function esc(text) {
+  return $("<div>").text(text || "").html();
+}
+
+// 本のタイトルから、表紙の色の番号（0〜5）を決める。同じ本は、いつも同じ色
+function coverColor(title) {
+  let n = 0;
+  for (let i = 0; i < title.length; i++) {
+    n += title.charCodeAt(i);
+  }
+  return n % 6;
 }
 
 // 前に書いたメモには date がないので、day の文字から作る
@@ -220,80 +299,62 @@ let word = "";
 let editing = null;
 
 
-// ===== 2. カードを並べる =====
-  function showList() {
-   $("#list").html("");   // まず、いったん空にする
-    let month = "";        // 今の入れ物が何月か（はじめは、からっぽ）
-    let books = [];        // 今の月に出てきた本のタイトル（同じ本は1回だけ入れる）
-
+// ===== 2. 本だなに並べる（月ごとの棚に、メモを本の表紙として置く）=====
+function showList() {
+  $("#list").html("");   // まず、いったん空にする
+  let month = "";        // 今の棚が何月か（はじめは、からっぽ）
+  let books = [];        // 今の月に出てきた本のタイトル（同じ本は1回だけ入れる）
 
   // 新しいメモが上に来るように、うしろから順番に見ていく
-
   for (let i = records.length - 1; i >= 0; i--) {
     const r = records[i];
 
-    // チャレンジ2：さがす言葉が入っていないメモは、とばす
-          if (word != "" && !(r.title + r.author + r.impress + r.discover + r.compare + r.question).includes(word)) {
-            continue;      
+    // チャレンジ2：さがす言葉が入っていないメモは、とばす（タイトル・著者・7つの欄ぜんぶから探す）
+    let all = r.title + (r.author || "");
+    for (let j = 0; j < FIELDS.length; j++) {
+      all += r[FIELDS[j].key];
+    }
+    if (word != "" && !all.includes(word)) {
+      continue;
     }
 
-    // 月が変わったら、新しい入れ物（開け閉めできる箱）を作る
+    // 月が変わったら、新しい棚（開け閉めできる箱）を作る
     const ym = r.date.slice(0, 7);              // "2026-11-15" → "2026-11"
     if (ym != month) {
-      month = ym;                               // 「今の入れ物は、この月」と覚える
+      month = ym;                               // 「今の棚は、この月」と覚える
       books = [];                               // 新しい月なので、本の箱もからっぽにする
-                              
       const y = ym.split("-")[0];               // "2026"
       const m = Number(ym.split("-")[1]);       // "11" → 11、"09" → 9（前の0をとる）
-      $("#list").append('<details class="month" open><summary>' + y + '年' + m + '月<span class="count"></span></summary><div class="cards"></div></details>');
-
+      $("#list").append('<details class="month" open><summary>' + y + '年' + m + '月の棚<span class="count"></span></summary><div class="shelf"></div></details>');
     }
 
-    let html = '<div class="card" data-index="' + i + '">';
-
-
-     html += '<p class="meta"><span class="book">' + r.title + '</span>';
+    // 本の表紙：上に日付、まん中にタイトルと著者、下の帯にハイライト
+    const md = Number(r.date.slice(5, 7)) + "/" + Number(r.date.slice(8, 10));   // "2026-11-05" → "11/5"
+    let html = '<button class="cover c' + coverColor(r.title) + '" type="button" data-index="' + i + '">';
+    html += '<span class="cover-date">' + md + '</span>';
+    html += '<span class="cover-title">' + esc(r.title) + '</span>';
     if (r.author) {
-      html += '<span class="author">' + r.author + '</span>';
+      html += '<span class="cover-author">' + esc(r.author) + '</span>';
     }
-    if (r.kind) {
-      html += '<span class="kind-tag">' + r.kind + '</span>';
-    }
-    html += '</p>';
-    html += '<div class="body">';   // ← 開くと見える中身（ここから）
-
     if (r.impress != "") {
-      html += '<p class="item"><span class="tag">ハイライト</span>' + r.impress + '</p>';
+      html += '<span class="obi">' + esc(r.impress) + '</span>';   // ハイライトは「帯」に
     }
-    if (r.discover != "") {
-      html += '<p class="item"><span class="tag">発見</span>' + r.discover + '</p>';
-    }
-    if (r.compare != "") {
-      html += '<p class="item"><span class="tag">比較</span>' + r.compare + '</p>';
-    }
-        if (r.question != "") {
-      html += '<p class="item"><span class="tag">質問</span>' + r.question + '</p>';
-    }
-    html += '</div>';               // ← 開くと見える中身（ここまで）
-    html += '<p class="date">' + r.day + '</p>';
-    html += '<div class="buttons">';
-    html += '<button class="toggle" type="button">開く</button>';
-    html += '<button class="edit" type="button">直す</button>';
-        html += '<button class="delete" type="button">消す</button>';
-    html += '</div>';   // ボタンの箱を閉じる
-
-    html += '</div>';   // カードを閉じる
-    $("#list .cards").last().append(html);   // いちばん最後に作った入れ物に、カードを足す
-
+    html += '</button>';
+    $("#list .shelf").last().append(html);   // いちばん最後に作った棚に、本を足す
 
     // この月の冊数を数える
     if (!books.includes(r.title)) {   // まだ箱に入っていない本なら
       books.push(r.title);            // 箱に入れる
     }
-    $("#list .count").last().text(books.length + "冊");   // いちばん最後の月の見出しに、冊数を書く
+    $("#list .count").last().text(books.length + "冊");   // いちばん最後の棚の見出しに、冊数を書く
+  }
 
-
-    　}
+  // 1冊も出なかったとき
+  if (records.length == 0) {
+    $("#list").html('<p class="empty">まだ本だなは空っぽです。「書く」で最初の1冊を書きとめましょう。</p>');
+  } else if ($("#list").html() == "") {
+    $("#list").html('<p class="empty">「' + esc(word) + '」が入ったメモは見つかりませんでした。</p>');
+  }
 }
 
 showList();   // ページを開いたときに、しまってあったメモを並べる
@@ -310,17 +371,22 @@ $("#save").on("click", function () {
   const title = $("#title").val();
   const author = $("#author").val();
   const kind = $('input[name="kind"]:checked').val();   // 選ばれている方の value を取り出す
-  const impress = $("#impress").val();
-  const discover = $("#discover").val();
-  const compare = $("#compare").val();
-  const question = $("#question").val();
 
   if (title == "") {
     $("#reply").html("本のタイトルを書いてください。");
     return;
   }
-  // 4つとも空なら、何もしない
-  if (impress == "" && discover == "" && compare == "" && question == "") {
+  // 7つの欄の中身を取り出す（どれか1つでも書いてあれば OK）
+  let empty = true;
+  const texts = {};
+  for (let j = 0; j < FIELDS.length; j++) {
+    const key = FIELDS[j].key;
+    texts[key] = $("#" + key).val();
+    if (texts[key] != "") {
+      empty = false;
+    }
+  }
+  if (empty) {
     $("#reply").html("どれか1つ、書いてください。");
     return;
   }
@@ -335,12 +401,11 @@ $("#save").on("click", function () {
     date: $("#date").val(),   // 比べるための日付（「2026-11-15」の形）
     title: title,
     author: author,
-    kind: kind,
-    impress: impress,
-    discover: discover,
-    compare: compare,
-    question: question
+    kind: kind
   };
+  for (let j = 0; j < FIELDS.length; j++) {   // 7つの欄を、荷物に入れる
+    record[FIELDS[j].key] = texts[FIELDS[j].key];
+  }
    if (editing === null) {
     // 新しいメモ → 箱のうしろに足す
     records.push(record);
@@ -361,10 +426,9 @@ $("#save").on("click", function () {
 
 
   // タイトルは残して（同じ本を続けて書くことが多いので）、ほかの欄を空にする
-  $("#impress").val("");
-  $("#discover").val("");
-  $("#compare").val("");
-  $("#question").val("");
+  for (let j = 0; j < FIELDS.length; j++) {
+    $("#" + FIELDS[j].key).val("");
+  }
 
   showList();
 });
@@ -381,15 +445,53 @@ $("#clear").on("click", function () {
   $("#reply").html("全部消しました。");
 });
 
-// ===== 5. 「開く」を押したとき（思い出してから、中身を見る）=====
-// カードはあとから作られるので、最初からある #list に見はってもらう
-$("#list").on("click", ".toggle", function () {
-  const card = $(this).closest(".card");   // 押したボタンが入っているカード
-  card.toggleClass("open");                // open がなければつける、あればはずす
-  if (card.hasClass("open")) {
-    $(this).text("閉じる");
-  } else {
-    $(this).text("開く");
+// ===== 5. 本の表紙を押したとき（帯で思い出してから、メモをひらく）=====
+function openDetail(i) {
+  const r = records[i];
+  let html = '<div class="sheet-band c' + coverColor(r.title) + '"></div>';
+  html += '<p class="meta"><span class="book" title="この本のメモだけを並べる">' + esc(r.title) + '</span>';
+  if (r.author) {
+    html += '<span class="author">' + esc(r.author) + '</span>';
+  }
+  if (r.kind) {
+    html += '<span class="kind-tag">' + esc(r.kind) + '</span>';
+  }
+  html += '</p>';
+  for (let j = 0; j < FIELDS.length; j++) {   // 「書く」画面と同じ順番で、書いてある欄だけ出す
+    const text = r[FIELDS[j].key];
+    if (text != "") {
+      html += '<p class="item"><span class="tag">' + FIELDS[j].name + '</span>' + esc(text) + '</p>';
+    }
+  }
+  html += '<p class="date">' + r.day + '</p>';
+  html += '<div class="buttons">';
+  html += '<button class="close" type="button">閉じる</button>';
+  html += '<button class="edit" type="button">直す</button>';
+  html += '<button class="delete" type="button">消す</button>';
+  html += '</div>';
+
+  $("#detail").attr("data-index", i);   // 今ひらいているメモの番号を覚えておく
+  $("#detail .sheet").html(html);
+  $("#detail").addClass("show");
+  $("#detail .close").focus();
+}
+function closeDetail() {
+  $("#detail").removeClass("show");
+}
+
+$("#list").on("click", ".cover", function () {
+  openDetail(Number($(this).attr("data-index")));
+});
+// 「閉じる」、まわりの暗いところ、Esc キーで閉じる
+$("#detail").on("click", ".close", closeDetail);
+$("#detail").on("click", function (e) {
+  if (e.target === this) {
+    closeDetail();
+  }
+});
+$(document).on("keydown", function (e) {
+  if (e.key === "Escape") {
+    closeDetail();
   }
 });
 
@@ -412,20 +514,21 @@ $("#write").on("input", "input, textarea", function () {
 
 
 // ===== 8. 「直す」を押したとき（中身を「書く」画面にもどす）=====
-$("#list").on("click", ".edit", function () {
-  const i = $(this).closest(".card").attr("data-index");   // 押されたカードの番号
+$("#detail").on("click", ".edit", function () {
+  const i = Number($("#detail").attr("data-index"));        // ひらいているメモの番号
   const r = records[i];                                     // その番号のメモを取り出す
 
   // メモの中身を、それぞれの欄に入れる
   $("#title").val(r.title);
   $("#author").val(r.author || "");
   $('input[name="kind"][value="' + r.kind + '"]').prop("checked", true);
-  $("#impress").val(r.impress);
-  $("#discover").val(r.discover);
-  $("#compare").val(r.compare);
-  $("#question").val(r.question);
+  $("#date").val(r.date);
+  for (let j = 0; j < FIELDS.length; j++) {   // 7つの欄に入れる（前のメモで欄がなければ空）
+    $("#" + FIELDS[j].key).val(r[FIELDS[j].key] || "");
+  }
 
   editing = i;   // 「今は i 番目を直している」と覚えておく
+  closeDetail();
 
   $('.tab[data-panel="write"]').click();   // 「書く」タブを押したことにする
   $("#reply").html("「" + r.title + "」のメモを直しています。");
@@ -433,8 +536,8 @@ $("#list").on("click", ".edit", function () {
 
 
 // ===== 10. 「消す」を押したとき（1枚だけ消す・確認の小窓つき）=====
-$("#list").on("click", ".delete", function () {
-  const i = $(this).closest(".card").attr("data-index");   // 押されたカードの番号
+$("#detail").on("click", ".delete", function () {
+  const i = Number($("#detail").attr("data-index"));        // ひらいているメモの番号
   const r = records[i];                                     // その番号のメモ
 
   if (!confirm("「" + r.title + "」のメモを1枚消しますか？\n消したメモは、元に戻せません。")) {
@@ -444,14 +547,16 @@ $("#list").on("click", ".delete", function () {
   records.splice(i, 1);                                     // 箱の i 番目から、1つだけ取りのぞく
   localStorage.setItem("dokusho", JSON.stringify(records)); // 減った箱を、引き出しにしまいなおす
   editing = null;                                           // 直している途中でも、からっぽにもどす
-  showList();                                               // カードを並べなおす
+  closeDetail();
+  showList();                                               // 本だなを並べなおす
 });
 
 
 // ===== 9. 本のタイトルを押したとき（その本のメモだけを並べる）=====
 
-$("#list").on("click", ".book", function () {
+$("#detail").on("click", ".book", function () {
   word = $(this).text();      // 押されたタイトルの文字を、さがす言葉にする
+  closeDetail();
   $("#search").val(word);     // さがす欄にも、同じ文字を出しておく
    showList();                 // カードを並べなおす
 });
@@ -530,7 +635,7 @@ let rec = null;   // 今聞いている道具（聞いていないときは null
 
 $(".mic").on("click", function () {
   const btn = $(this);
-  const target = btn.attr("data-target");   // どの欄に入れるか（impress / discover / compare / question）
+  const target = btn.attr("data-target");   // どの欄に入れるか（compare / abstract / discover など）
 
   if (!Speech) {
     $("#reply").html("このブラウザでは、音声入力が使えません。Chrome で開いてください。");
