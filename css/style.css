@@ -1048,3 +1048,30 @@ h1 { letter-spacing: .12em; }
 	box-shadow: 0 1px 2px rgba(0, 0, 0, .15), 3px 4px 8px -3px rgba(0, 0, 0, .3);
 }
 .cover-field [hidden] { display: none !important; }   /* hidden のときは、ボタンの形の指定より優先して、かくす */
+
+/* ===== 間（ま）：ことのはの返事を待つあいだ、葉っぱがゆっくり呼吸する（吸って4秒・吐いて6秒）===== */
+.koto-ma .koto-icon { animation: koto-breathe 10s ease-in-out infinite; }
+@keyframes koto-breathe {
+	0%   { transform: scale(1);    box-shadow: 0 0 0 1px rgba(47, 93, 70, .18), 0 0 0 0 rgba(127, 163, 107, .0); }
+	40%  { transform: scale(1.14); box-shadow: 0 0 0 1px rgba(47, 93, 70, .18), 0 0 0 10px rgba(127, 163, 107, .18); }
+	100% { transform: scale(1);    box-shadow: 0 0 0 1px rgba(47, 93, 70, .18), 0 0 0 0 rgba(127, 163, 107, .0); }
+}
+.koto-say.koto-wait { letter-spacing: .4em; color: #7A8AA0; }
+.koto-wait span { animation: koto-dot 10s ease-in-out infinite; opacity: .25; }
+.koto-wait span:nth-child(2) { animation-delay: 1.2s; }
+.koto-wait span:nth-child(3) { animation-delay: 2.4s; }
+@keyframes koto-dot { 0%, 100% { opacity: .2; } 40% { opacity: .9; } }
+
+/* 届いた言葉：一文ずつ、そっと浮かび上がる */
+.koto-sent { opacity: 0; animation: koto-rise 1.6s ease-out forwards; }
+.koto-fresh { opacity: 0; animation: koto-rise 2s ease-out .2s forwards; }
+@keyframes koto-rise {
+	from { opacity: 0; filter: blur(2px); }
+	to   { opacity: 1; filter: none; }
+}
+/* 動きをへらす設定の人には、動かさない */
+@media (prefers-reduced-motion: reduce) {
+	.koto-ma .koto-icon, .koto-wait span { animation: none; }
+	.koto-wait span { opacity: .6; }
+	.koto-sent, .koto-fresh { animation: none; opacity: 1; }
+}

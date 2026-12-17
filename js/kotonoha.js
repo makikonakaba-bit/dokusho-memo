@@ -13,6 +13,7 @@ const KOTO_URL = "/api/kotonoha";
 let kotoCode = localStorage.getItem("koto-code") || "";   // 招待コード（一度入れたら、引き出しに覚えておく）
 let kotoTalk = [];      // この本についての対話 [{ who: "koto"|"me"|"draft", text: "…", time: "10:05", field }]
 let kotoBusy = false;   // ことのはが考えているあいだは true
+let kotoFresh = null;   // いま届いたばかりの言葉（一文ずつ、そっと浮かび上がらせる。見せたら null）
 let kotoBook = [];      // 本のタイトルを聞くあいだのやりとり [{ who: "me"|"koto", text, guess }]（タイトルが決まったら、からっぽ）
 const KOTO_ICON = '<span class="koto-icon" aria-hidden="true"><img src="img/kotonoha.png" alt=""></span>';   // ことのはの顔（葉っぱ）
 
@@ -97,8 +98,9 @@ function kotoShow() {
     const t = talk[i];
     const time = '<span class="koto-time">' + (t.time || "") + '</span>';
     if (t.who == "koto") {
+      const words = t === kotoFresh ? kotoSentences(t.text) : esc(t.text);
       log.append('<div class="koto-line koto-left">' + KOTO_ICON +
-        '<div><span class="koto-name">ことのは</span><div class="koto-bubbles"><p class="koto-say">' + esc(t.text) + '</p>' + time + '</div></div></div>');
+        '<div><span class="koto-name">ことのは</span><div class="koto-bubbles"><p class="koto-say">' + words + '</p>' + time + '</div></div></div>');
     } else if (t.who == "me") {
       log.append('<div class="koto-line koto-right"><div class="koto-bubbles">' + time + '<p class="koto-me">' + esc(t.text) + '</p></div></div>');
     } else if (t.who == "draft") {
@@ -109,7 +111,7 @@ function kotoShow() {
         : "「" + name + "」の気づきかもしれません。その欄に、残してみてください。";
       log.append('<div class="koto-line koto-left">' + KOTO_ICON +
         '<div><span class="koto-name">ことのは</span>' +
-        '<div class="koto-memo"><p class="koto-memo-head">ここまでのお話を、まとめてみました</p>' +
+        '<div class="koto-memo' + (t === kotoFresh ? ' koto-fresh' : '') + '"><p class="koto-memo-head">ここまでのお話を、まとめてみました</p>' +
         '<p class="koto-memo-text">' + esc(t.text) + '</p>' +
         '<p class="koto-memo-tip">' + tip + 'コピーして貼りつけても、自分の言葉に直してもかまいません。</p>' +
         '<button class="koto-copy" type="button">まとめをコピー</button>' +
@@ -118,8 +120,10 @@ function kotoShow() {
     }
   }
   if (kotoBusy) {
-    log.append('<div class="koto-line koto-left">' + KOTO_ICON + '<p class="koto-say koto-wait">…</p></div>');
+    log.append('<div class="koto-line koto-left koto-ma">' + KOTO_ICON +
+      '<p class="koto-say koto-wait" aria-label="ことのはが、ことばを選んでいます"><span>・</span><span>・</span><span>・</span></p></div>');
   }
+  kotoFresh = null;   // 一度見せたら、次からは、ふつうに出す
   // 自分が1回でも答えたら「まとめてもらう」を押せる
   const answered = talk.some(function (t) { return t.who == "me"; });
   kotoPanel.find(".koto-draft").prop("disabled", !answered || kotoBusy);
@@ -185,10 +189,21 @@ async function kotoTalkNext() {
   if (kotoNeedCode(res)) { kotoShow(); return; }
   if (talk != kotoTalk) return;     // 待っているあいだに、新しいメモに移っていたら、ここまで
   if (res.text) {
-    kotoTalk.push({ who: "koto", text: res.text, time: kotoTime() });
+    kotoFresh = { who: "koto", text: res.text, time: kotoTime() };
+    kotoTalk.push(kotoFresh);
   }
   kotoShow();
   if (res.error) kotoNote(res.error);
+}
+
+// 届いた言葉を、一文ずつ、少しずつ間をあけて浮かび上がらせる
+function kotoSentences(text) {
+  const parts = String(text).match(/[^。？！?!\n]+[。？！?!]*\n*|\n+/g) || [String(text)];
+  let html = "";
+  for (let i = 0; i < parts.length; i++) {
+    html += '<span class="koto-sent" style="animation-delay:' + (0.2 + i * 1.3).toFixed(1) + 's">' + esc(parts[i]) + '</span>';
+  }
+  return html;
 }
 
 // ===== 「ことのはと話す」を押したとき =====
@@ -283,7 +298,8 @@ kotoPanel.on("click", ".koto-draft", async function () {
   if (talk != kotoTalk) return;
   if (res.text) {
     const field = kotoFieldName(res.field) ? res.field : "impress";   // 視点が分からなければ、ハイライトへ
-    kotoTalk.push({ who: "draft", text: res.text, field: field, time: kotoTime() });
+    kotoFresh = { who: "draft", text: res.text, field: field, time: kotoTime() };
+    kotoTalk.push(kotoFresh);
   }
   kotoShow();
   if (res.error) kotoNote(res.error);
