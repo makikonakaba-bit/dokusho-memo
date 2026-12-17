@@ -208,10 +208,23 @@ function kotoSentences(text) {
 
 // ===== 「ことのはと話す」を押したとき =====
 $("#write").on("click", ".koto-open", function () {
+  if (kotoBreathing) return;          // ひと呼吸のあいだは、なにもしない
   if (kotoPanel.is(":visible") && !kotoPanel.hasClass("leaving")) {   // もう一度押したら、とじる
     kotoClose();
     return;
   }
+  if (kotoTalk.length == 0 && kotoBook.length == 0) {
+    kotoPanel.stop(true, true).removeClass("leaving").hide();
+    micStop();
+    $("#write .koto-open").addClass("on");
+    kotoBreathe(kotoOpen);            // はじめて話すときは、ひと呼吸してから
+    return;
+  }
+  kotoOpen();
+});
+
+// ことのはの窓をひらいて、対話をはじめる
+function kotoOpen() {
   kotoPanel.stop(true, true).removeClass("leaving");   // 消えていくとちゅうなら、とめる
   micStop();
   $("#write .koto-open").addClass("on");
@@ -219,53 +232,47 @@ $("#write").on("click", ".koto-open", function () {
   kotoPanel.show();
   kotoKeepInside();
   $("#koto-answer").val("");
-  if (kotoTalk.length == 0 && kotoBook.length == 0) {
-    kotoBreathe(function () {         // はじめて話すときは、ひと呼吸してから
-      kotoShow();
-      kotoBegin();
-    });
-    return;
-  }
   kotoShow();
   kotoBegin();
-});
-
-// ===== 話す前の、ひと呼吸 =====
-// 葉っぱがふくらむあいだに「吸って」、しぼむあいだに「吐いて」。終わったら（または「とばす」で）対話へ
-let kotoBreathTimers = [];
-function kotoBreathStop() {
-  for (let i = 0; i < kotoBreathTimers.length; i++) clearTimeout(kotoBreathTimers[i]);
-  kotoBreathTimers = [];
-  kotoPanel.removeClass("breathing");
 }
+
+// ===== 話す前の、ひと呼吸（イノチAI のマインドフルネスと同じ形）=====
+// 画面いっぱいに夜の色。大きな円の上を、ことのはがスーッとひとまわりする。
+// 円の中の光は、吐く息から：しぼむ → とまる → ふくらむ。
+// ふわっと出る 0.6秒 ＋ ひとまわり 9秒 ＋ ふわっと消える 0.8秒。どこかを押すか Esc で、すぐ対話へ
+const KOTO_MM = [
+  "ゆっくり、息を吐いて。<br>肩の力を抜いて。",
+  "ふーっと、息を吐き出して。<br>そのまま、ゆっくり。",
+  "まず、息を吐いてみましょう。<br>呼吸に身をまかせて。",
+  "急がなくて大丈夫。<br>ゆっくり、吐く息から。"
+];
+let kotoBreathing = false;
+let kotoBreathTimer = null;
 function kotoBreathe(done) {
-  kotoBreathStop();
-  const title = $("#title").val().trim();
-  const book = $("<span>").text(title).html();   // タイトルは文字として入れる（タグとして読ませない）
-  const think = title ? "『" + book + "』のことを、ひとつ思い浮かべてみましょう。" : "この本のことを、ひとつ思い浮かべてみましょう。";
-  kotoPanel.addClass("breathing");
-  kotoPanel.find(".koto-log").html(
-    '<div class="koto-breath">' +
-      '<div class="koto-breath-leaf">' + KOTO_ICON + '</div>' +
-      '<p class="koto-breath-word" aria-live="polite">吸って</p>' +
-      '<p class="koto-breath-sub">話す前に、ひと呼吸。<br>' + think + '</p>' +
-      '<button class="koto-breath-skip" type="button">とばす</button>' +
+  kotoBreathing = true;
+  const msg = KOTO_MM[Math.floor(Math.random() * KOTO_MM.length)];
+  const veil = $(
+    '<div class="koto-breath" role="dialog" aria-label="話す前の、ひと呼吸。どこかを押すと、すぐ話せます">' +
+      '<div class="koto-breath-ring">' +
+        '<div class="koto-breath-glow"></div>' +
+        '<div class="koto-breath-orbit"><div class="koto-breath-leaf">' + KOTO_ICON + '</div></div>' +
+      '</div>' +
+      '<p class="koto-breath-msg">' + msg + '</p>' +
     '</div>'
   );
-  const box = kotoPanel.find(".koto-breath");
-  box.find(".koto-breath-skip").on("click", finish);
-  kotoBreathTimers.push(setTimeout(function () {
-    box.addClass("in");               // 4秒かけて、葉っぱがふくらむ
-  }, 60));
-  kotoBreathTimers.push(setTimeout(function () {
-    const word = box.find(".koto-breath-word");
-    word.replaceWith(word.clone().text("吐いて"));   // 入れかえると、文字がもう一度ふわっと出る
-    box.removeClass("in").addClass("out");          // 6秒かけて、しぼむ
-  }, 4000));
-  kotoBreathTimers.push(setTimeout(finish, 11000));
+  $("body").append(veil);
+  veil.hide().fadeIn(600);
+  kotoBreathTimer = setTimeout(finish, 600 + 9000);
+  veil.on("click", finish);
+  $(document).on("keydown.kotobreath", function (e) {
+    if (e.key == "Escape") finish();
+  });
   function finish() {
-    if (!kotoPanel.hasClass("breathing")) return;
-    kotoBreathStop();
+    if (!kotoBreathing) return;
+    kotoBreathing = false;
+    clearTimeout(kotoBreathTimer);
+    $(document).off("keydown.kotobreath");
+    veil.off("click").stop(true).fadeOut(800, function () { veil.remove(); });
     done();
   }
 }
@@ -370,7 +377,6 @@ kotoPanel.on("click", ".koto-more", function () {
 
 // ===== とじる =====
 function kotoClose() {
-  kotoBreathStop();
   micStop();
   kotoPanel.stop(true, true).removeClass("leaving").hide();
   $("#write .koto-open").removeClass("on");

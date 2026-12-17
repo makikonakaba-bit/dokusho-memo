@@ -1209,24 +1209,47 @@ h1 { letter-spacing: .12em; }
 	.yoin.show.leave { opacity: 0; }
 }
 
-/* ===== 話す前の、ひと呼吸 ===== */
-.koto.breathing .koto-gate,
-.koto.breathing .koto-answer { display: none !important; }
-.koto-breath { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 12px 18px; }
-.koto-breath-leaf { position: relative; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
-.koto-breath-leaf::before {          /* 葉っぱのまわりの、波紋 */
-  content: ""; position: absolute; inset: 0; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 228, 140, .55) 0%, rgba(255, 228, 140, 0) 70%);
-  transform: scale(.7); transition: transform 4s ease-in-out;
+/* ===== 話す前の、ひと呼吸（イノチAI と同じ：夜の色の幕に、呼吸の風景）===== */
+.koto-breath {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: rgba(14, 22, 42, .97); cursor: pointer; padding: 24px;
 }
-.koto-breath-leaf .koto-icon { width: 64px; height: 64px; transform: scale(.85); transition: transform 4s ease-in-out; }
-.koto-breath.in .koto-breath-leaf::before { transform: scale(1.35); }
-.koto-breath.in .koto-breath-leaf .koto-icon { transform: scale(1.25); }
-.koto-breath.out .koto-breath-leaf::before,
-.koto-breath.out .koto-breath-leaf .koto-icon { transition-duration: 6s; transform: scale(.8); }
-.koto-breath-word { font-family: "Zen Old Mincho", serif; font-size: 26px; letter-spacing: .3em; margin: 0 0 12px; color: var(--ink); animation: koto-rise 1.2s ease both; }
-.koto-breath-sub { font-size: 15px; line-height: 1.9; color: #6B7280; margin: 0 0 18px; }
-.koto-breath-skip { background: none; border: none; color: #9AA1AC; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 6px 10px; }
+.koto-breath-ring {                   /* 大きな円（ことのはが滑る道） */
+  --size: min(64vmin, 300px);
+  position: relative; width: var(--size); height: var(--size);
+  border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .28);
+  margin-bottom: 44px;
+}
+.koto-breath-glow {                   /* 円の中の光：吐く → とまる → 吸う */
+  position: absolute; inset: 12%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 140, .42) 0%, rgba(255, 224, 140, .12) 45%, rgba(255, 224, 140, 0) 70%);
+  animation: koto-exhale 9s ease-in-out .6s both;
+}
+.koto-breath-orbit {                  /* 円の上を、ひとまわり */
+  position: absolute; inset: 0;
+  animation: koto-orbit 9s cubic-bezier(.45, 0, .55, 1) .6s both;
+}
+.koto-breath-leaf {                   /* ことのは：円のてっぺんから出発。まわっても、まっすぐ前を向く */
+  position: absolute; left: 50%; top: 0; margin: -28px 0 0 -28px;
+  animation: koto-orbit-back 9s cubic-bezier(.45, 0, .55, 1) .6s both;
+}
+.koto-breath-leaf .koto-icon { width: 56px; height: 56px; box-shadow: 0 0 22px rgba(255, 228, 150, .55); }
+.koto-breath-msg {
+  margin: 0; text-align: center; color: rgba(255, 255, 255, .84);
+  font-family: "Zen Old Mincho", serif; font-size: 20px; line-height: 2; letter-spacing: .08em;
+}
+@keyframes koto-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes koto-orbit-back { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+@keyframes koto-exhale {
+  0%, 100% { transform: scale(1.15); opacity: .95; }
+  30% { transform: scale(.78); opacity: .45; }
+  50% { transform: scale(.78); opacity: .48; }
+  80% { transform: scale(1.15); opacity: .95; }
+}
+@media (max-width: 600px) {
+  .koto-breath-msg { font-size: 18px; }
+}
 @media (prefers-reduced-motion: reduce) {
-	.koto-breath-leaf::before, .koto-breath-leaf .koto-icon { transition: none; }
+  .koto-breath-orbit, .koto-breath-leaf, .koto-breath-glow { animation: none; }
 }
