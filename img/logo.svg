@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ことのは図書館">
+  <!-- ひらいた本から、言の葉（ことのは）が芽を出す -->
+  <g stroke="#34507F" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 左のページ・右のページ -->
+    <path d="M6 27 Q18 22 31 27 V55 Q18 50 6 55 Z" fill="#FFFEFA"/>
+    <path d="M33 27 Q46 22 58 27 V55 Q46 50 33 55 Z" fill="#FFFEFA"/>
+    <!-- ページの文字（行） -->
+    <g stroke-width="1.6" opacity=".55">
+      <path d="M11 33 Q18 30.5 26 33"/>
+      <path d="M11 39 Q18 36.5 26 39"/>
+      <path d="M11 45 Q18 42.5 22 44"/>
+      <path d="M38 33 Q46 30.5 53 33"/>
+      <path d="M38 39 Q46 36.5 53 39"/>
+    </g>
+    <!-- 芽のくき -->
+    <path d="M32 27 C32 21 32.5 16 35 11" fill="none"/>
+  </g>
+  <!-- 葉っぱ（大・小） -->
+  <path d="M35 11 C42 4 52 5 56 10 C49 17 40 17 35 11 Z" fill="#7FA36B" stroke="#4F7444" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M38.5 11.5 C44 10 49 9.5 53 10" fill="none" stroke="#4F7444" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M32.3 19 C28 13 21 12 17 15 C21 21 28 21 32.3 19 Z" fill="#A9C79A" stroke="#4F7444" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- 蛍光ペンのしおり -->
+  <path d="M47 24.5 V33 L49.5 31 L52 33 V24.2" fill="#FFE38A" stroke="#34507F" stroke-width="1.4" stroke-linejoin="round"/>
+</svg>

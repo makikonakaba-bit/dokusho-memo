@@ -901,3 +901,18 @@ h1 { letter-spacing: .12em; }
 /* ことのはのまとめ：ほかの欄に書くボタン（小さく） */
 .koto-other { margin: 10px 0 0; font-size: 14px; color: var(--ink); }
 .koto-goto-small { margin: 4px 6px 0 0; padding: 2px 12px; font-size: 14px; background: #FFFFFF; color: var(--accent); border: 1px solid var(--accent); }
+
+/* ===== アプリの名前とロゴ（ことのは図書館） ===== */
+.brand { display: flex; align-items: center; gap: 16px; }
+.brand .logo { width: 68px; height: 68px; flex-shrink: 0; }
+.brand h1 { font-size: 40px; letter-spacing: .16em; line-height: 1.2; }
+.tagline { margin: 4px 0 0; font-size: 15px; letter-spacing: .12em; color: var(--soft); }
+/* 偉人の言葉の下に、ゆとりを */
+.today { margin-bottom: 40px; }
+@media (max-width: 700px) {
+	.brand { gap: 10px; }
+	.brand .logo { width: 48px; height: 48px; }
+	.brand h1 { font-size: 26px; letter-spacing: .08em; }
+	.tagline { font-size: 13px; letter-spacing: .04em; }
+	.today { margin-bottom: 28px; }
+}
