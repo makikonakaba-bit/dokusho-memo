@@ -5,8 +5,8 @@
 	--ground: #ECE6DA;   /* 机：方眼ドットの下じき */
 	--paper: #FFFEFA;    /* ノートの紙 */
 	--field: #ffffff;    /* 書く欄 */
-	--ink: #2A3550;      /* 文字：ブルーブラックのインク */
-	--soft: #8A8A93;     /* うすい文字（鉛筆） */
+	--ink: #1E2638;      /* 文字：こいブルーブラックのインク */
+	--soft: #5A6070;     /* ひかえめな文字（うすすぎると読みにくいので、こいめに） */
 	--line: #DCE2EB;     /* 線：うすい青 */
 	--accent: #34507F;   /* 青インク */
 	--accent-text: #FFFFFF;
@@ -21,7 +21,7 @@ body {
 	margin: 0;
 	background: var(--ground);
 	color: var(--ink);
-	font-family: "Klee One", "Hiragino Sans", "Meiryo", sans-serif;   /* 全体を、ペンで書いたような字に */
+	font-family: "BIZ UDPGothic", "Hiragino Sans", "Meiryo", sans-serif;   /* 本文は、読みやすい UD フォント */
 	line-height: 1.9;
 }
 
@@ -723,3 +723,71 @@ h1 { font-size: 34px; letter-spacing: .1em; }
 	.koto { right: 8px; bottom: 8px; width: calc(100vw - 16px); height: min(520px, 62vh); }
 	.koto-say, .koto-me { max-width: 230px; }
 }
+
+
+/* =====================================================
+   読みやすさ（50代〜の方にも）
+   ・本文は、読みやすさのために作られた UD フォント（BIZ UDPゴシック）
+   ・手書き風の字（Klee One）は、大見出しと段の見出しだけ
+   ・小さい字を大きく、うすい字を濃く、字と字のすき間を少しつめる
+   ===================================================== */
+body { font-size: 17px; }
+h1, .step { font-family: "Klee One", "BIZ UDPGothic", sans-serif; font-weight: 600; }
+.today { font-size: 17px; }
+.today #today-who { font-size: 15px; letter-spacing: .05em; }
+
+/* タブ */
+.tab { font-size: 18px; letter-spacing: .12em; font-weight: 700; }
+
+/* 書く画面 */
+.field label, .kind-label { font-size: 16px; letter-spacing: .05em; color: var(--ink); }
+.label-row label { font-size: 17px; font-weight: 700; }
+.ask { font-size: 16px; color: var(--soft); }
+.step { font-size: 21px; letter-spacing: .08em; }
+.step small { font-family: "BIZ UDPGothic", sans-serif; font-size: 15px; font-weight: 400; letter-spacing: 0; }
+.source { font-size: 14px; }
+.form input { font-size: 19px; }
+.form textarea { font-size: 18px; }
+.form ::placeholder { color: var(--soft); opacity: 1; }
+.mic, .koto-btn { font-size: 15px; padding: 2px 14px; font-weight: 700; }
+.btn { font-size: 20px; letter-spacing: .2em; font-weight: 700; }
+#reply { font-size: 16px; }
+.link { font-size: 15px; }
+
+/* 読み返す画面 */
+#search { font-size: 18px; }
+.tsundoku-head { font-size: 17px; }
+#tsundoku-list li { font-size: 17px; }
+.tsundoku-del { font-size: 15px; }
+.tsundoku-add input { font-size: 16px; }
+.month summary { font-size: 18px; letter-spacing: .05em; }
+.count { font-size: 15px; }
+.cover-date { font-size: 13px; opacity: .9; }
+.cover-title { font-size: 17px; font-weight: 700; }
+.cover-author { font-size: 13px; opacity: .95; }
+.obi { font-size: 13px; line-height: 1.55; font-weight: 700; }
+
+/* ひらいたメモ */
+.book { font-size: 20px; font-weight: 700; }
+.author { font-size: 15px; }
+.kind-tag { font-size: 13px; }
+.item { font-size: 18px; }
+.tag { font-size: 15px; letter-spacing: .08em; }
+.date { font-size: 15px; }
+.close, .edit, .delete, .tsundoku-btn { font-size: 15px; }
+
+/* ことのはの窓 */
+.koto-title { font-size: 17px; }
+.koto-field { font-size: 15px; opacity: 1; }
+.koto-name { font-size: 13px; color: #33415A; }
+.koto-time { font-size: 12px; color: #4A586E; }
+.koto-say, .koto-me { font-size: 17px; }
+.koto-note { font-size: 15px; }
+.koto-memo-head { font-size: 14px; }
+.koto-memo-text { font-size: 18px; }
+.koto-memo-tip { font-size: 14px; color: var(--ink); }
+.koto-gate-text { font-size: 16px; }
+#koto-answer { font-size: 17px; }
+.koto-mic { font-size: 18px; letter-spacing: .1em; padding: 10px 14px; }
+.koto-send, .koto-enter, .koto-start { font-size: 16px; font-weight: 700; }
+.koto-draft, .koto-goto, .koto-more { font-size: 15px; font-weight: 700; }
