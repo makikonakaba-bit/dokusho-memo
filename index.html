@@ -47,7 +47,12 @@
       <h2 class="step step-koto">ことのはと話す</h2>
       <div class="koto-start-box">
         <button class="koto-open" type="button"><img src="img/kotonoha.png" alt="">ことのはと話す</button>
-        <p class="koto-start-text">ことのは図書館の司書・ことのはと、本の話をしましょう。話しているうちに、気づきが見えてきます。</p>
+        <div class="koto-hello-box">
+          <!-- ことのはのあいさつ：時間と本だなに合わせて、js/koto-hello.js が入れる -->
+          <p class="koto-hello" id="koto-hello" aria-live="polite"></p>
+          <button class="koto-about-open" type="button" aria-expanded="false" aria-controls="koto-about">ことのはについて</button>
+          <p class="koto-about" id="koto-about" hidden>ことのは図書館の司書・ことのはと、本の話をしましょう。話しているうちに、気づきが見えてきます。</p>
+        </div>
       </div>
 
       <h2 class="step"><span class="num">1</span>本の情報</h2>
@@ -661,6 +666,7 @@ $("#save").on("click", function () {
   coverShowFor(title);   // 同じ本を続けて書くときも、同じ表紙が出るように
 
   yoinShow(texts.impress, title);   // ハイライトの一文を、しばらく浮かべる（余韻）
+  kotoHelloShow();                  // 本だなの冊数が変わったので、あいさつも言いなおす
 
   // タイトルは残して（同じ本を続けて書くことが多いので）、ほかの欄を空にする
   for (let j = 0; j < FIELDS.length; j++) {
@@ -683,6 +689,7 @@ $("#clear").on("click", function () {
   covers = {};
   coverShowFor("");
   rememberPick();
+  kotoHelloShow();
   editing = null;   // 直している途中でも、からっぽにもどす
   showList();
   $("#reply").html("全部消しました。");
@@ -884,6 +891,7 @@ $("#detail").on("click", ".delete", function () {
   localStorage.setItem("dokusho", JSON.stringify(records)); // 減った箱を、引き出しにしまいなおす
   coverTidy();                                              // その本のメモがなくなったら、表紙もかたづける
   rememberPick();                                           // 思い出す本も、選びなおす
+  kotoHelloShow();                                          // あいさつも、言いなおす
   localStorage.setItem("dokusho-covers", JSON.stringify(covers));
   editing = null;                                           // 直している途中でも、からっぽにもどす
   closeDetail();
@@ -1050,6 +1058,8 @@ $("#search").on("input", function () {
 
 <!-- ことのは：欄ごとに、声で対話しながら考えを深める -->
 <script src="js/kotonoha.js"></script>
+<!-- ことのはのあいさつ（時間帯で35通り＋本だなのひとこと） -->
+<script src="js/koto-hello.js"></script>
 
 </body>
 </html>

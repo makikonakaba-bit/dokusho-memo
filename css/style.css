@@ -1251,3 +1251,17 @@ h1 { letter-spacing: .12em; }
 .koto > * { transition: opacity 1.2s ease; }
 .koto.quiet > * { opacity: .45; }     /* ことのはの窓は、少しうしろへ */
 .field.lens-field, .field { scroll-margin-top: 16px; }
+
+/* ===== ことのはのあいさつ（ボタンの横） ===== */
+.koto-hello-box { flex: 1; min-width: 220px; }
+.koto-hello {
+  margin: 0; white-space: pre-line;
+  font-family: "Zen Old Mincho", serif; font-size: 17px; line-height: 1.9; color: var(--ink);
+  animation: koto-rise 1.4s ease both;
+}
+.koto-about-open {
+  margin-top: 6px; padding: 2px 0; background: none; border: none; cursor: pointer;
+  font-size: 13px; color: #7A8494; text-decoration: underline; text-underline-offset: 3px;
+}
+.koto-about-open:hover { color: var(--accent); }
+.koto-about { margin: 6px 0 0; font-size: 14px; line-height: 1.8; color: #5A6474; }
