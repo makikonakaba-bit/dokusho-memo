@@ -346,11 +346,48 @@ kotoPanel.on("click", ".koto-goto[data-field]", function () {
   const field = $(this).attr("data-field");
   lensOpen(field);
   const box = $("#" + field);
-  box[0].scrollIntoView({ block: "center", behavior: "smooth" });
-  box.focus();
+  if (window.matchMedia("(max-width: 600px)").matches) {
+    // スマホでは窓が画面の下半分をおおうので、欄を画面の上の方に出す
+    box.closest(".field")[0].scrollIntoView({ block: "start", behavior: "smooth" });
+  } else {
+    box[0].scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  box[0].focus({ preventScroll: true });
   box.addClass("koto-target");                          // 書く欄を、少しのあいだ光らせる
   setTimeout(function () { box.removeClass("koto-target"); }, 2000);
+  kotoQuiet(box);
 });
+
+// ===== 書き写す前の静けさ =====
+// 書きにいく欄のまわりが、そっと暗くなる。ことのはの窓も、少しうしろへ下がる。
+// 欄には手書きの字で「ひと呼吸してから、ご自分の言葉で。」。書きはじめるか、6秒たつと、ゆっくり元にもどる
+let kotoQuietTimer = null;
+let kotoQuietBox = null;
+function kotoQuiet(box) {
+  kotoQuietEnd(true);                 // 前の静けさが残っていたら、すぐ片づける
+  kotoQuietBox = box;
+  box.attr("data-ph", box.attr("placeholder") || "").attr("placeholder", "ひと呼吸してから、ご自分の言葉で。");
+  box.closest(".field").addClass("quiet-here");
+  kotoPanel.addClass("quiet");
+  $('<div class="quiet-veil" aria-hidden="true"></div>').appendTo("body").hide().fadeIn(900);
+  box.on("input.quiet", function () { kotoQuietEnd(); });
+  kotoQuietTimer = setTimeout(function () { kotoQuietEnd(); }, 6000);
+}
+function kotoQuietEnd(now) {
+  clearTimeout(kotoQuietTimer);
+  kotoPanel.removeClass("quiet");
+  $(".quiet-veil").stop(true).fadeOut(now ? 0 : 1500, function () {
+    $(this).remove();
+    if (!$(".quiet-veil").length) $(".quiet-here").removeClass("quiet-here");
+  });
+  if (now) $(".quiet-here").removeClass("quiet-here");
+  if (kotoQuietBox) {
+    kotoQuietBox.off(".quiet").attr("placeholder", kotoQuietBox.attr("data-ph")).removeAttr("data-ph");
+    if (!kotoQuietBox.attr("placeholder")) kotoQuietBox.removeAttr("placeholder");
+    kotoQuietBox = null;
+  }
+}
+$(document).on("mousedown touchstart", ".quiet-veil", function () { kotoQuietEnd(); });
 
 // 「もう少し話す」
 kotoPanel.on("click", ".koto-more", function () {
@@ -360,6 +397,7 @@ kotoPanel.on("click", ".koto-more", function () {
 // ===== とじる =====
 function kotoClose() {
   kotoBreathStop();
+  kotoQuietEnd(true);
   micStop();
   kotoPanel.stop(true, true).removeClass("leaving").hide();
   $("#write .koto-open").removeClass("on");
@@ -369,6 +407,7 @@ kotoPanel.on("click", ".koto-close", kotoClose);
 // 新しいメモを書きはじめるとき（書きとめた・直しはじめた）は、対話をからっぽにもどす
 // fade が true（書きとめたとき）なら、ことのはがひとこと残して、窓がゆっくり消えていく
 function kotoReset(fade) {
+  kotoQuietEnd(true);
   micStop();
   $("#write .koto-open").removeClass("on");
   kotoTalk = [];

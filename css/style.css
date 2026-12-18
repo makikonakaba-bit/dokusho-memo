@@ -1237,3 +1237,17 @@ h1 { letter-spacing: .12em; }
 @media (prefers-reduced-motion: reduce) {
   .koto-breath-leaf { animation-name: koto-breath-still; }
 }
+
+/* ===== 書き写す前の静けさ ===== */
+.quiet-veil {                         /* ページ全体に、うすい夕暮れの色 */
+  position: fixed; inset: 0; z-index: 15;
+  background: rgba(40, 46, 62, .42);
+}
+.field.quiet-here {                   /* 書きにいく欄だけ、幕の上に */
+  position: relative; z-index: 16;
+  background: #FFFDF6; border-radius: 12px;
+  box-shadow: 0 0 0 10px #FFFDF6, 0 0 40px 14px rgba(255, 236, 170, .55);
+}
+.koto > * { transition: opacity 1.2s ease; }
+.koto.quiet > * { opacity: .45; }     /* ことのはの窓は、少しうしろへ */
+.field.lens-field, .field { scroll-margin-top: 16px; }
