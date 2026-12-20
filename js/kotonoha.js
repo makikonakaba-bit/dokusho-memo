@@ -363,10 +363,10 @@ kotoPanel.on("click", ".koto-goto[data-field]", function () {
 // 欄には手書きの字で「ひと呼吸してから、ご自分の言葉で。」。書きはじめるか、6秒たつと、ゆっくり元にもどる
 let kotoQuietTimer = null;
 let kotoQuietBox = null;
-function kotoQuiet(box) {
+function kotoQuiet(box, ph) {        // ph：静けさのあいだ、欄に出す言葉（なければ「ご自分の言葉で」）
   kotoQuietEnd(true);                 // 前の静けさが残っていたら、すぐ片づける
   kotoQuietBox = box;
-  box.attr("data-ph", box.attr("placeholder") || "").attr("placeholder", "ひと呼吸してから、ご自分の言葉で。");
+  box.attr("data-ph", box.attr("placeholder") || "").attr("placeholder", ph || "ひと呼吸してから、ご自分の言葉で。");
   box.closest(".field").addClass("quiet-here");
   kotoPanel.addClass("quiet");
   $('<div class="quiet-veil" aria-hidden="true"></div>').appendTo("body").hide().fadeIn(900);

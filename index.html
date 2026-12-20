@@ -159,6 +159,17 @@
           <p class="ask">この本を思い出すために、ひとつ残すなら？</p>
           <textarea id="impress" placeholder="心に残った一文や場面、自分の言葉など、あとで思い出す手がかりを"></textarea>
         </div>
+        <!-- 書き写す：心が動いた文章を、本を見ながら、自分の手で打ち込む（js/utsushi.js） -->
+        <button class="utsushi-open" type="button" aria-expanded="false" aria-controls="utsushi-field">心が動いた文章を、書き写す</button>
+        <div class="field utsushi-field" id="utsushi-field" hidden>
+          <div class="label-row">
+            <label for="utsushi">書き写し</label>
+          </div>
+          <p class="ask">本をひらいて、心が動いた文章を、そのまま自分の手で打ち込みます。</p>
+          <textarea id="utsushi" placeholder="一字ずつ、ゆっくりと" spellcheck="false" autocomplete="off"></textarea>
+          <p class="utsushi-page-row"><label for="utsushi-page">ページ</label><input id="utsushi-page" type="text" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="p.">
+            <span class="utsushi-note" aria-live="polite"></span></p>
+        </div>
       </div>
 
 
@@ -246,7 +257,8 @@ const SHOW_FIELDS = [
   { key: "trend",    name: "流行" },
   { key: "fueki",    name: "不易" },
   { key: "question", name: "質問" },
-  { key: "impress",  name: "ハイライト" }
+  { key: "impress",  name: "ハイライト" },
+  { key: "utsushi",  name: "書き写し" }   // 書き写した文章（ページは utsushiPage に）
 ];
 
 // 前に書いたメモには「抽象」「流行」「不易」がないので、空（""）として扱う
@@ -566,8 +578,9 @@ function showList() {
         html += '<span class="cover-author">' + esc(r.author) + '</span>';
       }
     }
-    if (r.impress != "") {
-      html += '<span class="obi">' + esc(r.impress) + '</span>';   // ハイライトは「帯」に
+    const obi = r.impress != "" ? r.impress : r.utsushi;   // ハイライトがなければ、書き写した文章を帯に
+    if (obi != "") {
+      html += '<span class="obi">' + esc(obi) + '</span>';   // ハイライトは「帯」に
     }
     html += '</button>';
     $("#list .shelf").last().append(html);   // いちばん最後に作った棚に、本を足す
@@ -616,6 +629,10 @@ $("#save").on("click", function () {
       empty = false;
     }
   }
+  texts.utsushi = $("#utsushi").val();   // 書き写しは、ことのはの下書きの行き先にしないので、FIELDS の外で
+  if (texts.utsushi.trim() != "") {
+    empty = false;
+  }
   if (empty && !(editing !== null && records[editing].question)) {
     $("#reply").html("５つの視点のどれか1つか、ハイライトを書いてください。");
     return;
@@ -636,6 +653,8 @@ $("#save").on("click", function () {
   for (let j = 0; j < FIELDS.length; j++) {   // 6つの欄を、荷物に入れる
     record[FIELDS[j].key] = texts[FIELDS[j].key];
   }
+  record.utsushi = texts.utsushi;                    // 書き写した文章
+  record.utsushiPage = $("#utsushi-page").val().trim();   // そのページ
   record.question = editing === null ? "" : (records[editing].question || "");   // 前のメモの質問は、消さずに残す
   if (kotoTalk.length > 0) {
     record.koto = kotoTalk.slice();   // ことのはとの対話も、メモといっしょにしまう（直すときに続きから話せる）
@@ -665,14 +684,16 @@ $("#save").on("click", function () {
   }
   coverShowFor(title);   // 同じ本を続けて書くときも、同じ表紙が出るように
 
-  yoinShow(texts.impress, title);   // ハイライトの一文を、しばらく浮かべる（余韻）
+  yoinShow(texts.impress || texts.utsushi, title);   // ハイライトの一文を、しばらく浮かべる（余韻）
   kotoHelloShow();                  // 本だなの冊数が変わったので、あいさつも言いなおす
 
   // タイトルは残して（同じ本を続けて書くことが多いので）、ほかの欄を空にする
   for (let j = 0; j < FIELDS.length; j++) {
     $("#" + FIELDS[j].key).val("");
   }
+  $("#utsushi, #utsushi-page").val("");
   lensSync();    // 視点の欄を、とじる
+  utsushiSync(); // 書き写しの欄も、とじる
   kotoReset(true);   // ことのはとの対話も、からっぽにもどす（窓は、ゆっくり消えていく）
 
   showList();
@@ -713,7 +734,11 @@ function openDetail(i) {
   html += '</p>';
   for (let j = 0; j < SHOW_FIELDS.length; j++) {   // 「書く」画面と同じ順番で、書いてある欄だけ出す（前のメモの質問も）
     const text = r[SHOW_FIELDS[j].key];
-    if (text != "") {
+    if (text != "" && SHOW_FIELDS[j].key == "utsushi") {
+      // 書き写しは、本の文章なので、引用の形で（ページがあれば、うしろに）
+      html += '<p class="item"><span class="tag">' + SHOW_FIELDS[j].name + '</span></p>';
+      html += '<blockquote class="utsushi-quote">' + esc(text) + (r.utsushiPage ? '<span class="utsushi-p">p.' + esc(r.utsushiPage.replace(/^p\.?\s*/i, "")) + '</span>' : "") + '</blockquote>';
+    } else if (text != "") {
       html += '<p class="item"><span class="tag">' + SHOW_FIELDS[j].name + '</span>' + esc(text) + '</p>';
     }
   }
@@ -866,7 +891,10 @@ $("#detail").on("click", ".edit", function () {
   for (let j = 0; j < FIELDS.length; j++) {   // 6つの欄に入れる（前のメモで欄がなければ空）
     $("#" + FIELDS[j].key).val(r[FIELDS[j].key] || "");
   }
+  $("#utsushi").val(r.utsushi || "");
+  $("#utsushi-page").val(r.utsushiPage || "");
   lensSync();    // 書いてある視点の欄だけ、開く
+  utsushiSync(); // 書き写しがあれば、その欄も開く
   coverShowFor(r.title);   // その本の表紙を、見本に出す
 
   editing = i;   // 「今は i 番目を直している」と覚えておく
@@ -1060,6 +1088,7 @@ $("#search").on("input", function () {
 <script src="js/kotonoha.js"></script>
 <!-- ことのはのあいさつ（時間帯で35通り＋本だなのひとこと） -->
 <script src="js/koto-hello.js"></script>
+<script src="js/utsushi.js"></script>
 
 </body>
 </html>

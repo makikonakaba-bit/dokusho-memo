@@ -1265,3 +1265,60 @@ h1 { letter-spacing: .12em; }
 }
 .koto-about-open:hover { color: var(--accent); }
 .koto-about { margin: 6px 0 0; font-size: 14px; line-height: 1.8; color: #5A6474; }
+
+/* ===== 書き写す：心が動いた文章を、自分の手で打ち込む ===== */
+.utsushi-open {
+	display: block;
+	margin: -4px 0 14px auto;
+	padding: 4px 2px;
+	font-family: inherit;
+	font-size: 14px;
+	letter-spacing: .06em;
+	color: #6B5A2A;
+	background: none;
+	border: none;
+	border-bottom: 1px dashed #B9A15C;
+	cursor: pointer;
+}
+.utsushi-open::before { content: "✎ "; }
+.utsushi-open:hover { color: var(--ink); border-bottom-style: solid; }
+.utsushi-open[hidden], .utsushi-field[hidden] { display: none; }
+.utsushi-field { margin-bottom: 14px; }
+.form #utsushi {
+	font-family: "Zen Old Mincho", serif;   /* 本の字に近づける */
+	height: 162px;                           /* 5行ぶん */
+}
+.utsushi-page-row {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 6px 0 0;
+	font-size: 14px;
+	color: var(--soft);
+}
+.form .utsushi-page-row input {
+	display: inline-block;
+	width: 5.5em;
+	font-size: 16px;
+}
+.utsushi-note { color: #8A5A2A; font-size: 13px; }
+
+/* ひらいたメモの中の、書き写し：本の文章として、引用の形で */
+.utsushi-quote {
+	margin: -4px 0 14px;
+	padding: 6px 0 6px 16px;
+	border-left: 3px solid #E2C866;
+	font-family: "Zen Old Mincho", serif;
+	font-size: 17px;
+	line-height: 1.95;
+	white-space: pre-wrap;
+}
+.utsushi-p {
+	display: block;
+	margin-top: 2px;
+	font-family: inherit;
+	font-size: 13px;
+	color: var(--soft);
+	text-align: right;
+}
