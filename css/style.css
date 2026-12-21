@@ -1322,3 +1322,8 @@ h1 { letter-spacing: .12em; }
 	color: var(--soft);
 	text-align: right;
 }
+
+/* アプリの下の、小さなリンク：使い方ガイド・プライバシーポリシー */
+.site-foot { margin: 28px 0 4px; text-align: center; font-size: 13px; color: var(--soft); }
+.site-foot a { color: var(--soft); margin: 0 10px; }
+.site-foot a:hover { color: var(--accent); }

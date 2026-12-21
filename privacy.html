@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>プライバシーポリシー｜ことのは図書館</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&family=Zen+Old+Mincho:wght@600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/doc.css">
+</head>
+<body>
+<div class="doc">
+
+  <header class="doc-head">
+    <a class="doc-brand" href="./"><img src="img/logo.svg" alt="">ことのは図書館</a>
+    <a class="doc-back" href="./">← アプリにもどる</a>
+  </header>
+
+  <main class="doc-paper">
+    <h1>プライバシーポリシー</h1>
+    <p class="doc-date">2026年12月22日</p>
+    <p class="doc-lead">ことのは図書館（以下「このアプリ」）が、どんな情報を、どこにしまい、どこへ送るかをまとめます。</p>
+    <p class="doc-note">ひとことで言うと：メモは、あなたのブラウザの中にだけしまいます。外へ送るのは、<b>「ことのはと話す」を使ったとき</b>の対話と、そのときの本・メモの中身だけです。会員登録はなく、名前やメールアドレスはたずねません。</p>
+
+    <nav class="doc-toc" aria-label="もくじ">
+      <p>もくじ</p>
+      <ol>
+        <li><a href="#local">ブラウザの中にだけ、しまうもの</a></li>
+        <li><a href="#koto">ことのはと話すときに、送るもの</a></li>
+        <li><a href="#voice">声で書く・声で答えるとき</a></li>
+        <li><a href="#site">ページをひらくときに、送られるもの</a></li>
+        <li><a href="#none">しないこと</a></li>
+        <li><a href="#delete">消したいとき</a></li>
+        <li><a href="#change">このページが変わるとき・お問い合わせ</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="local">1. ブラウザの中にだけ、しまうもの</h2>
+    <p>次のものは、いま使っているブラウザの中（ローカルストレージ）にしまいます。このアプリの作者を含め、ほかの人が見ることはできません。</p>
+    <table class="doc-table">
+      <tr><th>しまうもの</th><td>読書メモ（タイトル・著者・読んだ日・読んだ形・５つの視点・ハイライト・書き写し・ページ）、ことのはとの対話の記録</td></tr>
+      <tr><th>表紙の画像</th><td>えらんだ画像・とった写真。<b>どこにも送りません。</b></td></tr>
+      <tr><th>積読リスト</th><td>本のタイトル・著者。どこにも送りません。</td></tr>
+      <tr><th>そのほか</th><td>招待コード、ことのはの窓の場所と大きさ、はじめて来た日・前に来た日（あいさつを変えるため）</td></tr>
+    </table>
+
+    <h2 id="koto">2. ことのはと話すときに、送るもの</h2>
+    <p>「ことのはと話す」を使ったときだけ、返事を作るために、次のものをインターネットで送ります。</p>
+    <ul>
+      <li>あなたが送った言葉と、それまでの対話</li>
+      <li>「書く」画面に書いてある、本のタイトル・著者</li>
+      <li>「書く」画面に書いてある、５つの視点とハイライトの中身（書き写しは送りません）</li>
+      <li>招待コード</li>
+    </ul>
+    <p>送り先と、そこでの扱いは次のとおりです。</p>
+    <ul>
+      <li><b>Netlify（ネットリファイ）</b>：このアプリを置いているサービスです。ここで招待コードをたしかめ、内容を下の Anthropic に取りつぎます。このアプリは、受けとった内容を、ここに残しません。</li>
+      <li><b>Anthropic（アンソロピック）</b>：ことのはの返事を作る AI「Claude」の会社です。送った内容は、Anthropic 社の規約とプライバシーポリシーにしたがって扱われます。Anthropic 社は、API で受けとった内容を、初期設定では AI の学習に使わないとしています。くわしくは、<a href="https://www.anthropic.com/legal/commercial-terms" target="_blank" rel="noopener">Anthropic の利用規約</a>と<a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">プライバシーポリシー</a>（英語）をごらんください。</li>
+    </ul>
+    <p class="doc-note">ことのはとの対話には、ご自分やほかの人の名前・住所・連絡先など、人を特定できることは書かないでください。本の話だけで、十分に話せます。</p>
+
+    <h2 id="voice">3. 声で書く・声で答えるとき</h2>
+    <p>「声で書く」「声で答える」は、ブラウザに入っている音声認識のしくみを使います。Chrome などでは、話した声がブラウザの会社（Google など）のサーバーに送られて、字になります。声の扱いは、そのブラウザの会社の方針によります。声を送りたくないときは、使わずに、手で書いてください。</p>
+
+    <h2 id="site">4. ページをひらくときに、送られるもの</h2>
+    <ul>
+      <li><b>Netlify</b>：ページをひらくと、ふつうのウェブサイトと同じように、IP アドレスやブラウザの種類などが、Netlify の記録（アクセスログ）に残ることがあります。</li>
+      <li><b>Google Fonts</b>：文字の形（フォント）を Google から読みこみます。そのとき、IP アドレスやブラウザの種類などが Google に送られます。</li>
+    </ul>
+
+    <h2 id="none">5. しないこと</h2>
+    <ul>
+      <li>会員登録・ログインはありません。名前・メールアドレスはたずねません。</li>
+      <li>アクセス解析・広告のしくみ・クッキー（Cookie）は使っていません。</li>
+      <li>メモや表紙を、作者が集めることはありません。</li>
+    </ul>
+
+    <h2 id="delete">6. 消したいとき</h2>
+    <ul>
+      <li>メモ1件：本だなでひらいて「消す」。</li>
+      <li>メモと表紙をすべて：本だなのいちばん下の「全部消す」。</li>
+      <li>このアプリがしまったものをすべて：ブラウザの設定で、このサイトのデータ（サイトデータ・閲覧履歴）を消してください。</li>
+    </ul>
+    <p>ことのはと話すときに送った内容は、このアプリの側には残していないため、作者が消すことはできません。Anthropic 社での扱いは、上の規約をごらんください。</p>
+
+    <h2 id="change">7. このページが変わるとき・お問い合わせ</h2>
+    <p>しくみが変わったときは、このページを書きなおし、上の日付を新しくします。</p>
+    <p>このページやアプリについてのお問い合わせは、このアプリ（または招待コード）を受けとった講座・窓口から、作者へお寄せください。</p>
+  </main>
+
+  <footer class="doc-foot">
+    <a href="./">アプリにもどる</a>
+    <a href="guide.html">使い方ガイド</a>
+  </footer>
+</div>
+</body>
+</html>
